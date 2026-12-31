@@ -81,7 +81,7 @@ for (const [a, b] of [[1.4, 3.3], [4.5, 5.3], [6.9, 8.5]]) win(south(5.4), a, b,
 poly("grey-w", west(0, ZB), west(W, ZB), west(W, nz(W)), west(5.4, nz(5.4)), west(5.4, rz(5.4)), west(0, rz(0)));
 quad("white-w", west, 0, W, 0, ZB);
 for (const w of [[10.5, 11.7, 6.8, 7.5], [8.7, 9.6, 7.6, 8.7], [7, 8, 7.6, 8.7], [10.4, 11.4, 5.1, 5.9], [8.6, 9.4, 4.7, 5.8], [6.8, 7.8, 4.7, 5.8], [8.6, 9.4, 1.6, 2.8], [6.8, 7.8, 1.6, 2.8], [2.2, 3.4, 1.5, 2.8]]) win(west, ...w, "glass");
-win(west, 3.5, 4.5, 7.35, 8.25, "blind"); win(west, 2.2, 3.4, 4.5, 5.7, "blind");
+win(west, 3.5, 4.5, 7.35, 8.25, "glass"); win(west, 2.2, 3.4, 4.5, 5.7, "glass");
 quad("white-s", south(1.2), XS - 1.2, XR, 0, ZB); quad("grey-s", south(1.2), XS - 1.2, XR, ZB, 8);
 win(south(1.2), 6.3, 8, 4.4, 5.5, "glass"); win(south(1.2), 6.3, 8, 1, 2.3, "glass");
 poly("deck", [XS, -1, BZ], [BX, -1, BZ], [BX, 1.2, BZ], [XS, 1.2, BZ]);
