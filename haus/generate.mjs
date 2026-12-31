@@ -108,7 +108,7 @@ for (const x of [9.5, 6.75, 5.65, 4.55, 3.45, 0.4]) {
   poly("collector", [x, 1.2, rz(1.2) + 0.12], [x + 1.08, 1.2, rz(1.2) + 0.12], [x + 1.08, 2.7, rz(2.7) + 1], [x, 2.7, rz(2.7) + 1]);
 }
 // PV-Module
-const rs = (x, v) => roof(x, -0.55 + v * 0.94);
+const rs = (x, v) => roof(x, -0.65 + v * 0.94 * 1.36); // 1.36: gleicht die Überhöhung der Wandmodule aus
 panel("roof1", () => [0, 1, 2].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
 panel("roof2", () => [3, 4, 5].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
 const T = 0.3 + 5 * MH;
@@ -122,8 +122,8 @@ quad("wood", south(-1), XS, 14.1, 2.85, 4.15);
 panel("balcony", () => { for (let i = 0; i < 4; i++) mod(south(-1), 6.55 + i * MW, 2.92); });
 o.push(`</g><g id="flows">`);
 const inv = (x) => [x, 0, -0.95], er = rz(E) - 0.1;
-flow("roof1", roof(2.5, -0.55), [2.5, E, er], [5.15, E, er], [5.15, 0, 7], inv(5.15));
-flow("roof2", roof(7.8, -0.55), [7.8, E, er], [5.3, E, er], [5.3, 0, 7], inv(5.3));
+flow("roof1", roof(2.5, -0.65), [2.5, E, er], [5.15, E, er], [5.15, 0, 7], inv(5.15));
+flow("roof2", roof(7.8, -0.65), [7.8, E, er], [5.3, E, er], [5.3, 0, 7], inv(5.3));
 flow("west", west(4.55, 0.3), west(4.55, 0.12), west(0, 0.12), [4.85, 0, 0.12], inv(4.85));
 flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
 flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
@@ -131,7 +131,7 @@ flow("battery", [5.05, 0.2, -1.4], [5.05, 0.2, -2.2]);
 flow("grid", [4.4, 0.3, -1], [3.9, 0, -0.9], [-1, 0, -0.9], [-1, 11.5, -0.9]);
 flow("home", [5.7, 0.3, -0.8], [7.4, 0, -0.8], [7.4, 0, 1.2]);
 o.push(`</g><g id="labels">`);
-label("roof1", 2.5, 0.5, rz(0.5) + 1.82); label("roof2", 7.8, 0.5, rz(0.5) + 1.82); // knapp über der Modulreihe
+label("roof1", 2.5, 0.79, rz(0.79) + 1.76); label("roof2", 7.8, 0.79, rz(0.79) + 1.76); // knapp über der Modulreihe
 label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 11.6, -1, 1.1);
 label("home", 7.9, 0, 0.7); label("battery", 8.9, 0, -2.4); label("grid", -1, 7.6, -2.3);
 o.push(`</g></svg>`);

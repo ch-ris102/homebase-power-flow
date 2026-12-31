@@ -114,14 +114,14 @@
 <polyline class="leg" points="265.3,241.3 265.3,211.1"/>
 <polygon class="collector" points="297.5,267.2 322.4,256.9 290.2,200.8 265.3,211.1"/>
 <g id="panel-roof1" class="panel">
-<polygon class="module" points="323.6,309.2 362.8,293 341.2,273.2 302,289.4"/>
-<polygon class="module" points="364.2,292.4 403.4,276.2 381.8,256.4 342.6,272.7"/>
-<polygon class="module" points="404.7,275.7 443.9,259.4 422.3,239.6 383.2,255.9"/>
+<polygon class="module" points="325.5,311 364.7,294.8 335.3,267.9 296.2,284.1"/>
+<polygon class="module" points="366.1,294.2 405.3,278 375.9,251.1 336.7,267.3"/>
+<polygon class="module" points="406.7,277.4 445.9,261.2 416.5,234.3 377.3,250.5"/>
 </g>
 <g id="panel-roof2" class="panel">
-<polygon class="module" points="445.3,258.9 484.5,242.6 462.9,222.9 423.7,239.1"/>
-<polygon class="module" points="485.9,242.1 525.1,225.9 503.5,206.1 464.3,222.3"/>
-<polygon class="module" points="526.5,225.3 565.7,209.1 544.1,189.3 504.9,205.5"/>
+<polygon class="module" points="447.2,260.6 486.4,244.4 457.1,217.5 417.9,233.7"/>
+<polygon class="module" points="487.8,243.8 527,227.6 497.7,200.7 458.5,216.9"/>
+<polygon class="module" points="528.4,227.1 567.6,210.8 538.2,183.9 499,200.1"/>
 </g>
 <g id="panel-west" class="panel">
 <polygon class="module" points="310.1,362.9 273.6,349.2 273.6,308.4 310.1,322.2"/>
@@ -161,8 +161,8 @@
 <polygon class="module" points="608.9,374.6 648.1,358.4 648.1,317.7 608.9,333.9"/>
 </g>
 </g><g id="flows">
-<path id="flow-roof1" class="flow" d="M383.4 285.3 L389.9 294.2 L451 268.9 L432.7 276.4 L432.7 571.6"/>
-<path id="flow-roof2" class="flow" d="M505.6 234.7 L512.1 243.6 L454.4 267.5 L436.2 275 L436.2 570.1"/>
+<path id="flow-roof1" class="flow" d="M385.6 287.2 L389.9 294.2 L451 268.9 L432.7 276.4 L432.7 571.6"/>
+<path id="flow-roof2" class="flow" d="M507.8 236.7 L512.1 243.6 L454.4 267.5 L436.2 275 L436.2 570.1"/>
 <path id="flow-west" class="flow" d="M216.3 543.8 L216.3 550.7 L314 587.4 L425.8 541.2 L425.8 574.4"/>
 <path id="flow-south" class="flow" d="M359 445.9 L429.3 416.8 L429.3 573"/>
 <path id="flow-balcony" class="flow" d="M486.5 425.3 L439.6 441 L439.6 568.7"/>
@@ -170,8 +170,8 @@
 <path id="flow-grid" class="flow" d="M409 577.8 L403.9 582 L290.9 628.7 L44.1 535.8"/>
 <path id="flow-home" class="flow" d="M439 559.4 L484.6 545.6 L484.6 475.7"/>
 </g><g id="labels">
-<circle id="label-roof1" class="anchor" cx="360.9" cy="209.6" r="1"/>
-<circle id="label-roof2" class="anchor" cx="483.1" cy="159.1" r="1"/>
+<circle id="label-roof1" class="anchor" cx="354.7" cy="205.7" r="1"/>
+<circle id="label-roof2" class="anchor" cx="476.9" cy="155.2" r="1"/>
 <circle id="label-west" class="anchor" cx="138" cy="396.3" r="1"/>
 <circle id="label-south" class="anchor" cx="385.5" cy="512.9" r="1"/>
 <circle id="label-balcony" class="anchor" cx="602.9" cy="447.5" r="1"/>
