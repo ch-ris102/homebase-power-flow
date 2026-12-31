@@ -2,19 +2,21 @@
 
 Home-Assistant-Karte: Haus in 3D-Ansicht von Südwest mit PV-Leistung je Teilanlage, Gesamtproduktion, Speicher, Netz und Hausverbrauch. Pulsierende Linien zeigen den Energiefluss.
 
-Das mitgelieferte Haus ist ein **Platzhalter**. `demo/index.html` im Browser öffnen, um die Karte mit Testwerten zu sehen.
+Die Hauszeichnung ist in der Karten-Datei eingebaut. `haus/vorschau.html` im Browser öffnen, um die Karte mit Testwerten zu sehen.
 
-## Installation
-
-1. `dist/homebase-power-flow.js` nach `/config/www/` kopieren.
-2. Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen:
-   URL `/local/homebase-power-flow.js?v=0.4.0`, Typ **JavaScript-Modul**.
-   (Der Menüpunkt erscheint nur mit aktiviertem erweitertem Modus im Benutzerprofil.)
-3. Browser neu laden und im Dashboard eine manuelle Karte mit dem YAML unten anlegen.
-
-Bei Updates die Versionsnummer hinter `?v=` erhöhen, damit der Browser die neue Datei lädt.
+## Installation über HACS
 
 HACS unterstützt nur öffentliche Repositories.
+
+1. HACS → ⋮ → **Benutzerdefinierte Repositories**
+2. Repository `https://github.com/ch-ris102/homebase-power-flow`, Typ **Dashboard**, hinzufügen
+3. **Homebase Power Flow** öffnen → Herunterladen → Browser neu laden
+
+Eine früher von Hand angelegte Ressource `/local/homebase-power-flow.js` vorher löschen, sonst wird die Karte doppelt geladen.
+
+## Installation von Hand
+
+`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.5.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
 
 ## Konfiguration
 
@@ -24,7 +26,6 @@ Dasselbe als YAML (Entity-IDs sind Beispiele):
 
 ```yaml
 type: custom:homebase-power-flow
-house_svg: /local/haus.svg
 roof1:   { entity: sensor.BEISPIEL_dach_1 }
 roof2:   { entity: sensor.BEISPIEL_dach_2 }
 south:   { entity: sensor.BEISPIEL_sued }
@@ -54,7 +55,7 @@ home:
 | `<teilanlage>.name` | Beschriftung | z. B. `Dach 1` |
 | `<teilanlage>.max` | Leistung (W), bei der die Module voll hell sind | `2000` |
 | `energy_today` | Sensoren für den heutigen Ertrag (Wh/kWh/MWh) | – |
-| `house_svg` | Eigene Hauszeichnung | Beispielhaus |
+| `house_svg` | Pfad zu einer anderen Hauszeichnung | eingebaute Zeichnung |
 
 Statt `power` gehen auch getrennte Sensoren: `charge`/`discharge` beim Speicher, `import`/`export` beim Netz.
 
@@ -72,13 +73,10 @@ Die Karte sucht im SVG nach diesen IDs (`<slot>` = `roof1`, `roof2`, `south`, `w
 
 `tools/generate-house.mjs` erzeugt das Haus aus Maßen in Metern.
 
-## Zeichnung des eigenen Hauses
+## Zeichnung ändern
 
-`haus/haus.svg` nach `/config/www/` kopieren und in der Karte `house_svg: /local/haus.svg` setzen. Vorschau: `haus/vorschau.html`.
-Maße und Positionen stehen in `haus/generate.mjs`; danach `npm run haus && npm run build`.
-
-**Vor einem Wechsel auf „öffentlich“:** Der Ordner `haus/` bleibt auch nach dem Löschen in der Git-Historie. Für HACS deshalb ein neues Repo ohne diesen Ordner und ohne Historie anlegen.
+Maße und Positionen stehen in `haus/generate.mjs`, danach `npm run build`. Das neutrale Beispielhaus liegt in `examples/haus-beispiel.svg`.
 
 ## Entwicklung
 
-`npm run house` zeichnet das Haus, `npm run build` erzeugt `dist/` und `demo/`, `npm test` prüft die Logik.
+`npm run build` zeichnet das Haus und erzeugt `dist/` und die Vorschauseiten, `npm test` prüft die Logik. Für ein Update die Version in `src/card.js` und `package.json` erhöhen und ein GitHub-Release `vX.Y.Z` anlegen.

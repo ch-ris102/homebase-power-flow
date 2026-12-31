@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -139,7 +139,7 @@ const section = (name, title, icon, schema) => ({ type: "expandable", name, titl
 /** Formular für den visuellen Editor von Home Assistant */
 export function configForm() {
   const labels = {
-    title: "Überschrift", entity_2: "Sensor 2 (optional)", entity_3: "Sensor 3 (optional)", entity_4: "Sensor 4 (optional)", house_svg: "Hauszeichnung (Pfad)", threshold: "Ruheschwelle",
+    title: "Überschrift", entity_2: "Sensor 2 (optional)", entity_3: "Sensor 3 (optional)", entity_4: "Sensor 4 (optional)", house_svg: "Andere Hauszeichnung (Pfad)", threshold: "Ruheschwelle",
     home_energy: "Heute im Haus verbraucht", import_energy: "Heute vom Netz bezogen", export_energy: "Heute ins Netz eingespeist",
     entity: "Sensor", name: "Beschriftung", max: "Leistung bei voller Helligkeit", power: "Leistung", soc: "Ladestand (%)",
     positive: "Positiver Wert bedeutet", charge: "Getrennter Sensor: Laden", discharge: "Getrennter Sensor: Entladen",
@@ -147,7 +147,7 @@ export function configForm() {
   };
   const helpers = {
     entity_2: "Mehrere Sensoren werden summiert.",
-    house_svg: "Zum Beispiel /local/haus.svg. Leer lassen für das Beispielhaus.",
+    house_svg: "Leer lassen für die eingebaute Hauszeichnung.",
     home_energy: "Energiesensoren (kWh), die täglich auf 0 zurückgesetzt werden.",
     threshold: "Darunter stehen die Linien still. Standard: 20 W.",
     max: "Standard: 2000 W.",
@@ -212,11 +212,11 @@ class HomebasePowerFlow extends Base {
         const r = await fetch(cfg.house_svg);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         text = await r.text();
-      } catch (e) { error = `Hauszeichnung ${cfg.house_svg} nicht ladbar (${e.message}), Beispielhaus wird gezeigt.`; }
+      } catch (e) { error = `Hauszeichnung ${cfg.house_svg} nicht ladbar (${e.message}), eingebaute Zeichnung wird gezeigt.`; }
     }
     if (cfg !== this._cfg) return;
     let svg = this._parse(text);
-    if (!svg) { error = "Hauszeichnung ist kein gültiges SVG, Beispielhaus wird gezeigt."; svg = this._parse(DEFAULT_SVG); }
+    if (!svg) { error = "Hauszeichnung ist kein gültiges SVG, eingebaute Zeichnung wird gezeigt."; svg = this._parse(DEFAULT_SVG); }
     this._build(svg, error);
   }
   _parse(text) {
