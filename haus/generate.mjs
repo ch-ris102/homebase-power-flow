@@ -1,7 +1,7 @@
 // Zeichnet das Haus (Ansicht Südwest) nach Drohnenfotos. Maße geschätzt, Maßstab: Modul 1,76 x 1,13 m.
 // x = Osten, y = Norden, z = Höhe (m). Aufruf: npm run haus
 const S = 25, OX = 308, OY = 505;
-const p = (x, y, z) => [OX + (x - y) * 0.87 * S, OY - ((x + y) * 0.36 + z * 0.96) * S];
+const p = (x, y, z) => [OX + (x - y) * 0.87 * S, OY - ((x + y) * 0.36 + z * 1.14) * S];
 const f = (n) => +n.toFixed(1);
 const pts = (a) => a.map((q) => p(...q).map(f).join(",")).join(" ");
 const o = [];
@@ -27,7 +27,7 @@ const roof = (x, y) => [x, y, rz(y)];
 const nz = (y) => 13.5 - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
-o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 35 660 583">
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -26 660 661">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
@@ -83,8 +83,7 @@ win(south(1.2), 6.3, 8, 4.4, 5.5, "glass"); win(south(1.2), 6.3, 8, 1, 2.3, "gla
 poly("deck", [XS, -1, BZ], [BX, -1, BZ], [BX, 1.2, BZ], [XS, 1.2, BZ]);
 quad("white-s", south(0), 0, XS, 0, ZB); quad("grey-s", south(0), 0, XS, ZB, rz(0));
 win(south(0), 2.25, 4, 4.2, 5.5, "glass"); win(south(0), 2.25, 4, 1.2, 2.5, "glass");
-// Obere Dachkante mit Sparren, Ortgang
-for (let x = 0; x <= 10.8; x += 0.95) poly("fascia2", [x, 4.6, 13.25], [x + 0.18, 4.6, 13.25], [x + 0.18, 5.3, 12.6], [x, 5.3, 12.6]);
+// Obere Dachkante, Ortgang
 quad("fascia", south(4.6), RX0, RX1, 13.22, 13.5);
 poly("fascia2", [RX0, 4.6, 13.22], [RX0, 13.5, nz(13.5) - 0.28], [RX0, 13.5, nz(13.5) - 0.5], [RX0, 4.6, 12.95]);
 poly("fascia", [RX0, 4.6, 13.5], [RX0, 13.5, nz(13.5)], [RX0, 13.5, nz(13.5) - 0.3], [RX0, 4.6, 13.2]);
