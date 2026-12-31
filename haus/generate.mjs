@@ -1,6 +1,6 @@
 // Zeichnet das Haus (Ansicht Südwest) nach Drohnenfotos. Maße geschätzt, Maßstab: Modul 1,76 x 1,13 m.
 // x = Osten, y = Norden, z = Höhe (m). Aufruf: npm run haus
-const S = 25.5, OX = 304, OY = 572;
+const S = 26.5, OX = 314, OY = 592;
 // Westseite stärker verkürzt als Südseite (wie im Foto). Wände bis 7,2 m überhöht (KW), das Dach bleibt unverzerrt.
 const ZW = 7.2, KW = 1.26;
 const h = (z) => (z <= 0 ? z : z <= ZW ? z * KW : z + ZW * (KW - 1));
@@ -31,11 +31,11 @@ const ZF = 12.55;                                        // First
 const nz = (y) => ZF - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
-o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 700">
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
-.chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
+.chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.netz circle{fill:#f4f5f7;stroke:#4d5866;stroke-width:2}.netz path{fill:#2b3542}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
 :host(.dark) .trim{fill:#d5dade}
 :host(.dark) .white-w{fill:#98a1ab}
 :host(.dark) .white-s{fill:#b4bcc5}
@@ -48,11 +48,12 @@ o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 700">
 :host(.dark) .fascia{fill:#6a727c}
 :host(.dark) .fascia2{fill:#969ea6}
 :host(.dark) .collector{fill:#8a929c;stroke:#bcc3ca}
+:host(.dark) .netz circle{fill:#1b222b;stroke:#aab3be}:host(.dark) .netz path{fill:#e6eaef}
 :host(.dark) .deck{fill:#94887a}
 :host(.dark) .wood{fill:#76594a}
 :host(.dark) .wood-w{fill:#5e473b}
 :host(.dark) .post{stroke:#a3aab1}</style>`);
-const X0 = -1, X1 = 15.8, Y1 = 13.2, ZE = -3.7;
+const X0 = -1, X1 = 14.6, Y1 = 13.2, ZE = -3.7;
 const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
 o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
 poly("grass", [X0, 0, 0], [X1, 0, 0], [X1, Y1, 0], [X0, Y1, 0]);
@@ -66,8 +67,9 @@ poly("cellar-east", [L - 0.2, 0, KB], [L - 0.2, 2.5, KB], [L - 0.2, 2.5, 0], [L 
 o.push("</g>");
 box("battery", 4.2, 5.9, 0.2, 0.8, KB, -1.95);
 box("inverter", 4.4, 5.7, 0.3, 0.6, -1.45, -0.55);
-{ const [a, b] = p(15.2, 1, 0), [, d] = p(15.2, 1, 5.6);
-  o.push(`<g class="pole"><path d="M${f(a)} ${f(b)}V${f(d)}M${f(a - 20)} ${f(d + 12)}h40M${f(a - 14)} ${f(d + 26)}h28"/></g>`); }
+// Netzanschluss: Erdkabel nach Westen, Symbol am Kabelende
+{ const [a, b] = p(-1, 12.1, -1);
+  o.push(`<g class="netz" transform="translate(${f(a)} ${f(b)})"><circle r="16"/><path d="M2.5 -10L-6 2H-0.5L-2.5 10L6 -2H0.5Z"/></g>`); }
 
 // Wände, von hinten nach vorne
 quad("yellow", south(5.4), XR, L, 0, rz(5.4));
@@ -126,11 +128,11 @@ flow("west", west(4.55, 0.3), west(4.55, 0.12), west(0, 0.12), [4.85, 0, 0.12], 
 flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
 flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
 flow("battery", [5.05, 0.2, -1.4], [5.05, 0.2, -2.2]);
-flow("grid", [5.7, 0.3, -1.3], [14, 0, -1.3], [15.2, 1, -0.3], [15.2, 1, 5]);
+flow("grid", [4.4, 0.3, -1], [3.9, 0, -0.9], [-1, 0, -0.9], [-1, 11.5, -0.9]);
 flow("home", [5.7, 0.3, -0.8], [7.4, 0, -0.8], [7.4, 0, 1.2]);
 o.push(`</g><g id="labels">`);
 label("roof1", 2.5, 0.5, rz(0.5) + 1.82); label("roof2", 7.8, 0.5, rz(0.5) + 1.82); // knapp über der Modulreihe
-label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 12.5, -1, 1);
-label("home", 7.9, 0, 0.7); label("battery", 8.9, 0, -2.4); label("grid", 14.2, 1, 3.2);
+label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 11.6, -1, 1.1);
+label("home", 7.9, 0, 0.7); label("battery", 8.9, 0, -2.4); label("grid", -1, 7.6, -2.3);
 o.push(`</g></svg>`);
 console.log(o.join("\n"));
