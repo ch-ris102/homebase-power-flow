@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readPower, signed, sum, normalize, configForm, entities, readEnergy } from "../src/card.js";
+import { readPower, signed, sum, normalize, configForm, entities, readEnergy, segments, socLevel } from "../src/card.js";
 const H = (o) => ({ states: Object.fromEntries(Object.entries(o).map(([k, [s, u]]) => [k, { state: s, attributes: { unit_of_measurement: u } }])) });
 test("Einheiten und fehlende Werte", () => {
   const h = H({ a: ["1.5", "kW"], b: ["300", "W"], c: ["unavailable", "W"] });
@@ -46,4 +46,9 @@ test("Tages-Badges", () => {
   assert.deepEqual(normalize({}).day, []);
   const h = H({ a: ["1500", "Wh"], b: ["2.5", "kWh"], c: ["0.004", "MWh"] });
   assert.deepEqual(["a", "b", "c", "x"].map((k) => readEnergy(h, k)), [1.5, 2.5, 4, null]);
+});
+test("Ladestand", () => {
+  assert.deepEqual(segments(0), [0, 0, 0, 0, 0]); assert.deepEqual(segments(100), [1, 1, 1, 1, 1]);
+  assert.deepEqual(segments(50), [1, 1, 0.5, 0, 0]);
+  assert.deepEqual([10, 15, 29, 30].map((v) => socLevel(v, 30, 15)), ["low", "warn", "warn", "good"]);
 });

@@ -33,6 +33,13 @@ const RX0 = -0.6, RX1 = 11.1;
 
 o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
 <style>.ew-1,.ew-2,.ew-3{stop-color:#a08c78}.es-1,.es-2,.es-3{stop-color:#b5a18c}.ew-3,.es-3{stop-opacity:0}
+.akku-box .side-s{fill:#2b333d}.akku-box .side-w{fill:#1e252d}.akku-box .side-t{fill:#46515e}.akku-pol{fill:#1e252d}
+.akku-rand{fill:none;stroke:#1e252d;stroke-width:2;stroke-linejoin:round;transition:stroke .4s}.akku.entladen .akku-rand{stroke:var(--hpf-warn);stroke-width:3}
+.seg-leer{fill:#414c59}
+.cellar-back{fill:#bcc3cb}.cellar-floor{fill:#a4abb4}.cellar-east{fill:#adb4bd}
+:host(.dark) .cellar-back{fill:#59626d}:host(.dark) .cellar-floor{fill:#48505a}:host(.dark) .cellar-east{fill:#505963}
+:host(.dark) .akku-box .side-s{fill:#1a2027}:host(.dark) .akku-box .side-w{fill:#12171c}:host(.dark) .akku-box .side-t{fill:#39434e}:host(.dark) .akku-pol,:host(.dark) .akku-rand{fill:#12171c}:host(.dark) .akku-rand{fill:none;stroke:#0e1216}:host(.dark) .seg-leer{fill:#323b46}
+:host(.dark) .akku.entladen .akku-rand{stroke:var(--hpf-warn)}
 .humus-w{fill:#6b5846}.humus-s{fill:#7d6853}.stone{fill:#d3c7b8;opacity:.75}
 :host(.dark) .ew-1,:host(.dark) .ew-2,:host(.dark) .ew-3{stop-color:#5f5245}:host(.dark) .es-1,:host(.dark) .es-2,:host(.dark) .es-3{stop-color:#6f6052}
 :host(.dark) .humus-w{fill:#40352b}:host(.dark) .humus-s{fill:#4c4034}:host(.dark) .stone{fill:#8f8273}
@@ -82,10 +89,21 @@ poly("cellar-back", ...cell);
 poly("cellar-floor", [0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 2.5, KB], [0.2, 2.5, KB]);
 poly("cellar-east", [L - 0.2, 0, KB], [L - 0.2, 2.5, KB], [L - 0.2, 2.5, 0], [L - 0.2, 0, 0]);
 o.push("</g>");
-box("battery", 4.2, 5.9, 0.2, 0.8, KB, -1.95);
-box("inverter", 4.4, 5.7, 0.3, 0.6, -1.45, -0.55);
+// Speicher mit Ladestandsanzeige: Die Karte füllt #soc-1 bis #soc-5 und schreibt den Wert in #soc-text
+{ const A0 = 0.95, A1 = 4.4, AT = -1.5, ay = 0.2, front = south(ay), m = 0.17, g = 0.1;
+  o.push(`<g id="soc" class="akku">`);
+  box("akku-box", A0, A1, ay, 0.62, KB + 0.02, AT);
+  quad("akku-pol", front, A1, A1 + 0.14, KB + 0.55, AT - 0.55);
+  poly("akku-rand", front(A0, KB + 0.02), front(A1, KB + 0.02), front(A1, AT), front(A0, AT));
+  const w = (A1 - A0 - 2 * m - 4 * g) / 5;
+  for (let i = 0; i < 5; i++) { const x = A0 + m + i * (w + g), a = [front, x, x + w, KB + 0.02 + m, AT - m];
+    quad("seg-leer", ...a);
+    o.push(`<polygon id="soc-${i + 1}" class="seg" points="${pts([front(a[1], a[3]), front(a[2], a[3]), front(a[2], a[4]), front(a[1], a[4])])}"/>`); }
+  const [tx, ty] = p(6.2, 0, -2.3);
+  o.push(`<text id="soc-text" x="${f(tx)}" y="${f(ty + 10)}"></text></g>`); }
+box("inverter", 4.5, 5.8, 0.3, 0.6, -1.45, -0.55);
 // Netzanschluss: Erdkabel nach Westen, Symbol am Kabelende
-{ const [a, b] = p(-1, 12.1, -1);
+{ const [a, b] = p(-1, 12.1, -0.78);
   o.push(`<g class="netz" transform="translate(${f(a)} ${f(b)})"><circle r="16"/><path d="M2.5 -10L-6 2H-0.5L-2.5 10L6 -2H0.5Z"/></g>`); }
 
 // Wände, von hinten nach vorne
@@ -144,12 +162,12 @@ flow("roof2", roof(7.8, -0.65), [7.8, E, er], [5.3, E, er], [5.3, 0, 7], inv(5.3
 flow("west", west(4.55, 0.3), west(4.55, 0.12), west(0, 0.12), [4.85, 0, 0.12], inv(4.85));
 flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
 flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
-flow("battery", [5.05, 0.2, -1.4], [5.05, 0.2, -2.2]);
-flow("grid", [4.4, 0.3, -1], [3.9, 0, -0.9], [-1, 0, -0.9], [-1, 11.5, -0.9]);
+flow("battery", [4.5, 0.3, -1.22], [2.5, 0.3, -1.22], [2.5, 0.3, -1.52]);
+flow("grid", [4.5, 0.3, -0.72], [4, 0, -0.68], [-1, 0, -0.68], [-1, 11.5, -0.68]);
 flow("home", [5.7, 0.3, -0.8], [6.25, 0, -0.72], [6.25, 0, 4.94], [12.2, 1.6, 4.25]);
 o.push(`</g><g id="labels">`);
 label("roof1", 2.5, 0.79, rz(0.79) + 1.76); label("roof2", 7.8, 0.79, rz(0.79) + 1.76); // knapp über der Modulreihe
 label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 11.6, -1, 1.1);
-label("home", 12.2, 1.6, 4.25); label("battery", 8.9, 0, -2.4); label("grid", -1, 7.6, -2.3);
+label("home", 12.2, 1.6, 4.25); label("battery", 9.3, 0, -1.72); label("grid", -1, 7.6, -2.3);
 o.push(`</g></svg>`);
 console.log(o.join("\n"));

@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
 <style>.ew-1,.ew-2,.ew-3{stop-color:#a08c78}.es-1,.es-2,.es-3{stop-color:#b5a18c}.ew-3,.es-3{stop-opacity:0}
+.akku-box .side-s{fill:#2b333d}.akku-box .side-w{fill:#1e252d}.akku-box .side-t{fill:#46515e}.akku-pol{fill:#1e252d}
+.akku-rand{fill:none;stroke:#1e252d;stroke-width:2;stroke-linejoin:round;transition:stroke .4s}.akku.entladen .akku-rand{stroke:var(--hpf-warn);stroke-width:3}
+.seg-leer{fill:#414c59}
+.cellar-back{fill:#bcc3cb}.cellar-floor{fill:#a4abb4}.cellar-east{fill:#adb4bd}
+:host(.dark) .cellar-back{fill:#59626d}:host(.dark) .cellar-floor{fill:#48505a}:host(.dark) .cellar-east{fill:#505963}
+:host(.dark) .akku-box .side-s{fill:#1a2027}:host(.dark) .akku-box .side-w{fill:#12171c}:host(.dark) .akku-box .side-t{fill:#39434e}:host(.dark) .akku-pol,:host(.dark) .akku-rand{fill:#12171c}:host(.dark) .akku-rand{fill:none;stroke:#0e1216}:host(.dark) .seg-leer{fill:#323b46}
+:host(.dark) .akku.entladen .akku-rand{stroke:var(--hpf-warn)}
 .humus-w{fill:#6b5846}.humus-s{fill:#7d6853}.stone{fill:#d3c7b8;opacity:.75}
 :host(.dark) .ew-1,:host(.dark) .ew-2,:host(.dark) .ew-3{stop-color:#5f5245}:host(.dark) .es-1,:host(.dark) .es-2,:host(.dark) .es-3{stop-color:#6f6052}
 :host(.dark) .humus-w{fill:#40352b}:host(.dark) .humus-s{fill:#4c4034}:host(.dark) .stone{fill:#8f8273}
@@ -49,17 +56,31 @@
 <polygon class="cellar-floor" points="318.6,686.8 549.2,591.4 495.5,571.2 264.9,666.6"/>
 <polygon class="cellar-east" points="549.2,591.4 495.5,571.2 495.5,474.5 549.2,494.7"/>
 </g>
-<g class="battery">
-<polygon class="side-w" points="406.5,647 393.7,642.1 393.7,604.4 406.5,609.2"/>
-<polygon class="side-s" points="406.5,647 445.7,630.8 445.7,593 406.5,609.2"/>
-<polygon class="side-t" points="406.5,609.2 445.7,593 432.9,588.2 393.7,604.4"/>
+<g id="soc" class="akku">
+<g class="akku-box">
+<polygon class="side-w" points="331.6,677.4 322.6,674 322.6,623.2 331.6,626.6"/>
+<polygon class="side-s" points="331.6,677.4 411.1,644.5 411.1,593.7 331.6,626.6"/>
+<polygon class="side-t" points="331.6,626.6 411.1,593.7 402.1,590.3 322.6,623.2"/>
 </g>
+<polygon class="akku-pol" points="411.1,628.5 414.4,627.1 414.4,609 411.1,610.3"/>
+<polygon class="akku-rand" points="331.6,677.4 411.1,644.5 411.1,593.7 331.6,626.6"/>
+<polygon class="seg-leer" points="335.5,670.6 348,665.5 348,625 335.5,630.1"/>
+<polygon id="soc-1" class="seg" points="335.5,670.6 348,665.5 348,625 335.5,630.1"/>
+<polygon class="seg-leer" points="350.3,664.5 362.8,659.3 362.8,618.9 350.3,624"/>
+<polygon id="soc-2" class="seg" points="350.3,664.5 362.8,659.3 362.8,618.9 350.3,624"/>
+<polygon class="seg-leer" points="365.1,658.4 377.6,653.2 377.6,612.7 365.1,617.9"/>
+<polygon id="soc-3" class="seg" points="365.1,658.4 377.6,653.2 377.6,612.7 365.1,617.9"/>
+<polygon class="seg-leer" points="379.9,652.3 392.4,647.1 392.4,606.6 379.9,611.8"/>
+<polygon id="soc-4" class="seg" points="379.9,652.3 392.4,647.1 392.4,606.6 379.9,611.8"/>
+<polygon class="seg-leer" points="394.7,646.1 407.2,641 407.2,600.5 394.7,605.7"/>
+<polygon id="soc-5" class="seg" points="394.7,646.1 407.2,641 407.2,600.5 394.7,605.7"/>
+<text id="soc-text" x="456.9" y="612.3"></text></g>
 <g class="inverter">
-<polygon class="side-w" points="409,591.4 402.6,589 402.6,561.8 409,564.2"/>
-<polygon class="side-s" points="409,591.4 439,579 439,551.8 409,564.2"/>
-<polygon class="side-t" points="409,564.2 439,551.8 432.5,549.4 402.6,561.8"/>
+<polygon class="side-w" points="411.3,590.4 404.9,588 404.9,560.8 411.3,563.3"/>
+<polygon class="side-s" points="411.3,590.4 441.3,578 441.3,550.9 411.3,563.3"/>
+<polygon class="side-t" points="411.3,563.3 441.3,550.9 434.8,548.4 404.9,560.8"/>
 </g>
-<g class="netz" transform="translate(31.2 534)"><circle r="16"/><path d="M2.5 -10L-6 2H-0.5L-2.5 10L6 -2H0.5Z"/></g>
+<g class="netz" transform="translate(31.2 527.3)"><circle r="16"/><path d="M2.5 -10L-6 2H-0.5L-2.5 10L6 -2H0.5Z"/></g>
 <polygon class="yellow" points="403.3,463.4 437.9,449.1 437.9,92.8 403.3,107.1"/>
 <polygon class="deck" points="493.4,385.1 613.3,335.5 531.8,304.8 411.9,354.4"/>
 <polygon class="wood" points="446.4,340.1 531.8,304.8 531.8,259.1 446.4,294.4"/>
@@ -185,8 +206,8 @@
 <path id="flow-west" class="flow" d="M216.3 543.8 L216.3 550.7 L314 587.4 L425.8 541.2 L425.8 574.4"/>
 <path id="flow-south" class="flow" d="M359 445.9 L429.3 416.8 L429.3 573"/>
 <path id="flow-balcony" class="flow" d="M486.5 425.3 L439.6 441 L439.6 568.7"/>
-<path id="flow-battery" class="flow" d="M426.1 584.5 L426.1 608.7"/>
-<path id="flow-grid" class="flow" d="M409 577.8 L403.9 582 L290.9 628.7 L44.1 535.8"/>
+<path id="flow-battery" class="flow" d="M411.3 583.5 L365.2 602.6 L365.2 611.6"/>
+<path id="flow-grid" class="flow" d="M411.3 568.4 L406.2 574.4 L290.9 622.1 L44.1 529.1"/>
 <path id="flow-home" class="flow" d="M439 559.4 L458.1 554.1 L458.1 344.3 L560.9 300.9"/>
 </g><g id="labels">
 <circle id="label-roof1" class="anchor" cx="354.7" cy="205.7" r="1"/>
@@ -195,6 +216,6 @@
 <circle id="label-south" class="anchor" cx="385.5" cy="512.9" r="1"/>
 <circle id="label-balcony" class="anchor" cx="602.9" cy="447.5" r="1"/>
 <circle id="label-home" class="anchor" cx="560.9" cy="300.9" r="1"/>
-<circle id="label-battery" class="anchor" cx="519.2" cy="579.6" r="1"/>
+<circle id="label-battery" class="anchor" cx="528.4" cy="555.2" r="1"/>
 <circle id="label-grid" class="anchor" cx="127.8" cy="609.6" r="1"/>
 </g></svg>

@@ -16,7 +16,7 @@ Eine früher von Hand angelegte Ressource `/local/homebase-power-flow.js` vorher
 
 ## Installation von Hand
 
-`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.5.1` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
+`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.6.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
 
 ## Konfiguration
 
@@ -54,6 +54,7 @@ home:
 | `threshold` | Unter diesem Wert (W) stehen die Linien still | `20` |
 | `<teilanlage>.name` | Beschriftung | z. B. `Dach 1` |
 | `<teilanlage>.max` | Leistung (W), bei der die Module voll hell sind | `2000` |
+| `battery.low` / `battery.critical` | Ladestand (%), unter dem der Speicher orange bzw. rot wird | `30` / `15` |
 | `energy_today` | Sensoren für den heutigen Ertrag (Wh/kWh/MWh) | – |
 | `house_svg` | Pfad zu einer anderen Hauszeichnung | eingebaute Zeichnung |
 
@@ -69,6 +70,7 @@ Die Karte sucht im SVG nach diesen IDs (`<slot>` = `roof1`, `roof2`, `south`, `w
 
 - `label-<slot>`: `<circle>`, dessen Mittelpunkt die Position der Beschriftung ist
 - `flow-<slot>`: `<path>` des Energieflusses. PV: zum Wechselrichter gezeichnet, alle anderen: vom Wechselrichter weg
+- `soc` mit `soc-1` bis `soc-5` und `<text id="soc-text">`: Ladestandsanzeige (optional)
 - `panel-<slot>`: Gruppe mit den Modulen (`class="module"`)
 
 `tools/generate-house.mjs` erzeugt das Haus aus Maßen in Metern.
