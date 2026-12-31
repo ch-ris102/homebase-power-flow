@@ -1,10 +1,10 @@
 // Zeichnet das Haus (Ansicht Südwest) nach Drohnenfotos. Maße geschätzt, Maßstab: Modul 1,76 x 1,13 m.
 // x = Osten, y = Norden, z = Höhe (m). Aufruf: npm run haus
-const S = 26, OX = 293, OY = 575;
+const S = 25.5, OX = 304, OY = 572;
 // Westseite stärker verkürzt als Südseite (wie im Foto). Wände bis 7,2 m überhöht (KW), das Dach bleibt unverzerrt.
 const ZW = 7.2, KW = 1.26;
 const h = (z) => (z <= 0 ? z : z <= ZW ? z * KW : z + ZW * (KW - 1));
-const p = (x, y, z) => [OX + (x * 0.87 - y * 0.76) * S, OY - (x * 0.36 + y * 0.26 + h(z) * 1.14) * S];
+const p = (x, y, z) => [OX + (x * 0.87 - y * 0.81) * S, OY - (x * 0.36 + y * 0.305 + h(z) * 1.14) * S];
 const f = (n) => +n.toFixed(1);
 const pts = (a) => a.map((q) => p(...q).map(f).join(",")).join(" ");
 const o = [];
@@ -31,7 +31,7 @@ const ZF = 12.55;                                        // First
 const nz = (y) => ZF - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
-o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 704">
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 700">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
@@ -42,7 +42,7 @@ o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 704">
 :host(.dark) .grey-w{fill:#7b828c}
 :host(.dark) .grey-s{fill:#8d949e}
 :host(.dark) .yellow{fill:#cdbf58}
-:host(.dark) .glass{fill:#e0bd62}
+:host(.dark) .glass{fill:#2c3642}
 :host(.dark) .blind{fill:#858d96}
 :host(.dark) .tiles{fill:#4b515a}
 :host(.dark) .fascia{fill:#6a727c}

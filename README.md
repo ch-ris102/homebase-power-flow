@@ -8,7 +8,7 @@ Das mitgelieferte Haus ist ein **Platzhalter**. `demo/index.html` im Browser öf
 
 1. `dist/homebase-power-flow.js` nach `/config/www/` kopieren.
 2. Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen:
-   URL `/local/homebase-power-flow.js?v=0.2.0`, Typ **JavaScript-Modul**.
+   URL `/local/homebase-power-flow.js?v=0.2.1`, Typ **JavaScript-Modul**.
    (Der Menüpunkt erscheint nur mit aktiviertem erweitertem Modus im Benutzerprofil.)
 3. Browser neu laden und im Dashboard eine manuelle Karte mit dem YAML unten anlegen.
 
