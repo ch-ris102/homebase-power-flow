@@ -129,10 +129,10 @@ flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
 flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
 flow("battery", [5.05, 0.2, -1.4], [5.05, 0.2, -2.2]);
 flow("grid", [4.4, 0.3, -1], [3.9, 0, -0.9], [-1, 0, -0.9], [-1, 11.5, -0.9]);
-flow("home", [5.7, 0.3, -0.8], [7.4, 0, -0.8], [7.4, 0, 1.2]);
+flow("home", [5.7, 0.3, -0.8], [6.25, 0, -0.72], [6.25, 0, 4.94], [12.2, 1.6, 4.25]);
 o.push(`</g><g id="labels">`);
 label("roof1", 2.5, 0.79, rz(0.79) + 1.76); label("roof2", 7.8, 0.79, rz(0.79) + 1.76); // knapp über der Modulreihe
 label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 11.6, -1, 1.1);
-label("home", 7.9, 0, 0.7); label("battery", 8.9, 0, -2.4); label("grid", -1, 7.6, -2.3);
+label("home", 12.2, 1.6, 4.25); label("battery", 8.9, 0, -2.4); label("grid", -1, 7.6, -2.3);
 o.push(`</g></svg>`);
 console.log(o.join("\n"));

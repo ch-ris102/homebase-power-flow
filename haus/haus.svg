@@ -168,14 +168,14 @@
 <path id="flow-balcony" class="flow" d="M486.5 425.3 L439.6 441 L439.6 568.7"/>
 <path id="flow-battery" class="flow" d="M426.1 584.5 L426.1 608.7"/>
 <path id="flow-grid" class="flow" d="M409 577.8 L403.9 582 L290.9 628.7 L44.1 535.8"/>
-<path id="flow-home" class="flow" d="M439 559.4 L484.6 545.6 L484.6 475.7"/>
+<path id="flow-home" class="flow" d="M439 559.4 L458.1 554.1 L458.1 344.3 L560.9 300.9"/>
 </g><g id="labels">
 <circle id="label-roof1" class="anchor" cx="354.7" cy="205.7" r="1"/>
 <circle id="label-roof2" class="anchor" cx="476.9" cy="155.2" r="1"/>
 <circle id="label-west" class="anchor" cx="138" cy="396.3" r="1"/>
 <circle id="label-south" class="anchor" cx="385.5" cy="512.9" r="1"/>
 <circle id="label-balcony" class="anchor" cx="602.9" cy="447.5" r="1"/>
-<circle id="label-home" class="anchor" cx="496.1" cy="490" r="1"/>
+<circle id="label-home" class="anchor" cx="560.9" cy="300.9" r="1"/>
 <circle id="label-battery" class="anchor" cx="519.2" cy="579.6" r="1"/>
 <circle id="label-grid" class="anchor" cx="127.8" cy="609.6" r="1"/>
 </g></svg>
