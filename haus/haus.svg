@@ -169,8 +169,8 @@
 <path id="flow-grid" class="flow" d="M424.3 555.1 L614.6 481.3 L620.6 433.4 L620.6 241.5"/>
 <path id="flow-home" class="flow" d="M424.3 540.6 L468.2 527.3 L468.2 460.1"/>
 </g><g id="labels">
-<circle id="label-roof1" class="anchor" cx="280.7" cy="200.1" r="1"/>
-<circle id="label-roof2" class="anchor" cx="407.1" cy="147.8" r="1"/>
+<circle id="label-roof1" class="anchor" cx="349.1" cy="204.1" r="1"/>
+<circle id="label-roof2" class="anchor" cx="466.7" cy="155.4" r="1"/>
 <circle id="label-west" class="anchor" cx="134.6" cy="383.7" r="1"/>
 <circle id="label-south" class="anchor" cx="372.8" cy="495.9" r="1"/>
 <circle id="label-balcony" class="anchor" cx="602" cy="428.4" r="1"/>
