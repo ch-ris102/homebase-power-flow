@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -9,8 +9,8 @@ const CSS = `
  --wall-w:#c9cdd3;--wall-s:#e6e8eb;--roof:#717a86;--roof-edge:#565e69;--window:#8fa9bf;
  --grass:#a9c19a;--earth-w:#7b6a5a;--earth-s:#8f7d6b;--cellar:#cfd3d8;--cellar-floor:#b4b9c0;--cellar-east:#bcc1c8;--frame:#9ba1a9;--pole:#6b7280;--rail:#aeb4bc;
  --pill:rgba(255,255,255,.93);--pill-text:#1c2430;--pill-sub:#4d5866}
-:host(.dark){--wall-w:#4a525d;--wall-s:#5d6671;--roof:#363d47;--roof-edge:#282e36;--window:#8a7f5c;
- --grass:#3d5140;--earth-w:#3a322b;--earth-s:#483e35;--cellar:#525a65;--cellar-floor:#3f464f;--cellar-east:#464d57;--frame:#6b737e;--pole:#8d95a1;--rail:#727b87;
+:host(.dark){--hpf-panel-off:#2a4478;--wall-w:#98a1ab;--wall-s:#b4bcc5;--roof:#565d67;--roof-edge:#6a727c;--window:#e0bd62;
+ --grass:#587a5c;--earth-w:#57493d;--earth-s:#6a5a4c;--cellar:#79828d;--cellar-floor:#606974;--cellar-east:#6a737e;--frame:#929ba6;--pole:#a9b1bb;--rail:#8f98a3;
  --pill:rgba(20,25,32,.9);--pill-text:#f2f4f7;--pill-sub:#b4bdc9}
 ha-card{display:block;overflow:hidden;padding:14px 10px 8px;box-sizing:border-box}
 header{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;gap:12px}
@@ -26,6 +26,7 @@ svg{display:block;width:100%;height:auto}
 .slab{fill:var(--frame)}.rail{fill:var(--rail)}
 .battery .side-s{fill:#3c4652}.battery .side-w{fill:#2a323c}.battery .side-t{fill:#566270}
 .inverter .side-s{fill:#f4f5f7}.inverter .side-w{fill:#c5cad1}.inverter .side-t{fill:#fff}
+:host(.dark) .battery .side-s{fill:#46515e}:host(.dark) .battery .side-w{fill:#343d48}:host(.dark) .battery .side-t{fill:#6b7887}
 .pole path{fill:none;stroke:var(--pole);stroke-width:4;stroke-linecap:round}
 .panel{--lvl:0}
 .module{fill:color-mix(in oklab,var(--hpf-panel-on) calc(var(--lvl)*100%),var(--hpf-panel-off));stroke:rgba(255,255,255,.28);stroke-width:.8;transition:fill 1s}

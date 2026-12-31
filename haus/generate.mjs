@@ -32,9 +32,22 @@ o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 35 660 583">
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
 .chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
-:host(.dark) .trim{fill:#8d949c}:host(.dark) .white-w{fill:#686f78}:host(.dark) .white-s{fill:#7b838c}:host(.dark) .grey-w{fill:#50555d}:host(.dark) .grey-s{fill:#5f656d}
-:host(.dark) .yellow{fill:#a3984a}:host(.dark) .glass{fill:#c2a95e}:host(.dark) .blind{fill:#6d747c}:host(.dark) .tiles{fill:#2a2d32}:host(.dark) .fascia{fill:#17191c}:host(.dark) .collector{fill:#646b74;stroke:#8b929a}
-:host(.dark) .deck{fill:#6f6559}:host(.dark) .wood{fill:#4a392f}:host(.dark) .wood-w{fill:#372a23}:host(.dark) .post{stroke:#7c8387}</style>`);
+:host(.dark) .trim{fill:#d5dade}
+:host(.dark) .white-w{fill:#98a1ab}
+:host(.dark) .white-s{fill:#b4bcc5}
+:host(.dark) .grey-w{fill:#7b828c}
+:host(.dark) .grey-s{fill:#8d949e}
+:host(.dark) .yellow{fill:#cdbf58}
+:host(.dark) .glass{fill:#e0bd62}
+:host(.dark) .blind{fill:#858d96}
+:host(.dark) .tiles{fill:#4b515a}
+:host(.dark) .fascia{fill:#6a727c}
+:host(.dark) .fascia2{fill:#969ea6}
+:host(.dark) .collector{fill:#8a929c;stroke:#bcc3ca}
+:host(.dark) .deck{fill:#94887a}
+:host(.dark) .wood{fill:#76594a}
+:host(.dark) .wood-w{fill:#5e473b}
+:host(.dark) .post{stroke:#a3aab1}</style>`);
 const X0 = -1, X1 = 15.8, Y1 = 13.2, ZE = -3.7;
 const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
 o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
