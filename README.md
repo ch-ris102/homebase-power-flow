@@ -8,7 +8,7 @@ Das mitgelieferte Haus ist ein **Platzhalter**. `demo/index.html` im Browser öf
 
 1. `dist/homebase-power-flow.js` nach `/config/www/` kopieren.
 2. Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen:
-   URL `/local/homebase-power-flow.js?v=0.1.2`, Typ **JavaScript-Modul**.
+   URL `/local/homebase-power-flow.js?v=0.2.0`, Typ **JavaScript-Modul**.
    (Der Menüpunkt erscheint nur mit aktiviertem erweitertem Modus im Benutzerprofil.)
 3. Browser neu laden und im Dashboard eine manuelle Karte mit dem YAML unten anlegen.
 
@@ -18,43 +18,49 @@ HACS unterstützt nur öffentliche Repositories.
 
 ## Konfiguration
 
-Die Entity-IDs sind Beispiele und müssen ersetzt werden.
+Dashboard bearbeiten → Karte hinzufügen → **Homebase Power Flow**. Alle Sensoren lassen sich im visuellen Editor auswählen. Teilanlagen ohne Sensor werden nicht beschriftet.
+
+Dasselbe als YAML (Entity-IDs sind Beispiele):
 
 ```yaml
 type: custom:homebase-power-flow
-pv:
-  - { slot: roof1,   name: Dach 1,    entity: sensor.BEISPIEL_dach_1 }
-  - { slot: roof2,   name: Dach 2,    entity: sensor.BEISPIEL_dach_2 }
-  - { slot: south,   name: Südseite,  entity: sensor.BEISPIEL_sued }
-  - { slot: west,    name: Westseite, entity: sensor.BEISPIEL_west }
-  - { slot: balcony, name: Balkon,    entity: sensor.BEISPIEL_balkon }
+house_svg: /local/haus.svg
+roof1:   { entity: sensor.BEISPIEL_dach_1 }
+roof2:   { entity: sensor.BEISPIEL_dach_2 }
+south:   { entity: sensor.BEISPIEL_sued }
+west:    { entity: sensor.BEISPIEL_west }
+balcony: { entity: sensor.BEISPIEL_balkon }
+energy_today:
+  entity: sensor.BEISPIEL_pv_ertrag_heute        # weitere mit entity_2 bis entity_4, werden summiert
 battery:
   power: sensor.BEISPIEL_batterie_leistung
-  positive: charge          # was bedeutet ein positiver Wert? charge | discharge
+  positive: discharge       # Standard: Laden ist negativ. Sonst: charge
   soc: sensor.BEISPIEL_batterie_soc
 grid:
   power: sensor.BEISPIEL_netz_leistung
-  positive: import          # import | export
+  positive: import          # Standard: Einspeisung ist negativ. Sonst: export
 home:
-  entity: sensor.BEISPIEL_hausverbrauch   # oder Liste, z. B. drei Phasen
-energy_today: sensor.BEISPIEL_pv_ertrag_heute   # oder Liste, wird summiert
+  entity: sensor.BEISPIEL_hausverbrauch           # Phasen mit entity_2, entity_3, werden summiert
 ```
 
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `title` | Text über der Gesamtproduktion | `PV gesamt` |
 | `threshold` | Unter diesem Wert (W) stehen die Linien still | `20` |
-| `pv[].max` | Leistung (W), bei der die Module voll hell sind | `2000` |
-| `energy_today` | Sensor oder Liste für den heutigen Ertrag (Wh/kWh/MWh), steht unter der Gesamtleistung | – |
-| `house_svg` | Eigene Hauszeichnung, z. B. `/local/haus.svg` | Platzhalter |
+| `<teilanlage>.name` | Beschriftung | z. B. `Dach 1` |
+| `<teilanlage>.max` | Leistung (W), bei der die Module voll hell sind | `2000` |
+| `energy_today` | Sensoren für den heutigen Ertrag (Wh/kWh/MWh) | – |
+| `house_svg` | Eigene Hauszeichnung | Beispielhaus |
 
-Statt `power` und `positive` gehen auch getrennte Sensoren: `charge`/`discharge` beim Speicher, `import`/`export` beim Netz.
+Statt `power` gehen auch getrennte Sensoren: `charge`/`discharge` beim Speicher, `import`/`export` beim Netz.
+
+Für Zeichnungen mit anderen Plätzen gibt es die reine YAML-Schreibweise `pv: [{ slot, name, entity, max }]`.
 
 W, kW und MW werden anhand der Einheit umgerechnet. Fehlt ein PV-Wert, steht dort „–“ und die Summe ist als „unvollständig“ markiert.
 
 ## Eigene Hauszeichnung
 
-Die Karte sucht im SVG nach diesen IDs (`<slot>` = `pv[].slot`, `battery`, `grid`, `home`):
+Die Karte sucht im SVG nach diesen IDs (`<slot>` = `roof1`, `roof2`, `south`, `west`, `balcony`, `battery`, `grid`, `home`):
 
 - `label-<slot>`: `<circle>`, dessen Mittelpunkt die Position der Beschriftung ist
 - `flow-<slot>`: `<path>` des Energieflusses. PV: zum Wechselrichter gezeichnet, alle anderen: vom Wechselrichter weg

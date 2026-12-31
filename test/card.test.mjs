@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readPower, signed, sum, validate } from "../src/card.js";
+import { readPower, signed, sum, normalize, configForm, entities } from "../src/card.js";
 const H = (o) => ({ states: Object.fromEntries(Object.entries(o).map(([k, [s, u]]) => [k, { state: s, attributes: { unit_of_measurement: u } }])) });
 test("Einheiten und fehlende Werte", () => {
   const h = H({ a: ["1.5", "kW"], b: ["300", "W"], c: ["unavailable", "W"] });
@@ -17,9 +17,27 @@ test("Vorzeichen", () => {
   assert.equal(signed(h, { power: "p", positive: "discharge" }, "charge", "discharge"), -500);
   assert.equal(signed(h, { import: "i", export: "e" }, "export", "import"), -200);
 });
-test("Konfiguration wird geprüft", () => {
-  const pv = [{ slot: "roof1", entity: "sensor.a" }];
-  assert.throws(() => validate({}));
-  assert.throws(() => validate({ pv, battery: { power: "x" } }), /positive/);
-  assert.doesNotThrow(() => validate({ pv, grid: { import: "x", export: "y" } }));
+test("Konfiguration aus dem Editor", () => {
+  const c = normalize({ west: { entity: "sensor.w" }, roof1: { entity: "sensor.a", name: "" }, south: {}, battery: { power: "sensor.b" }, grid: { positive: "import" } });
+  assert.deepEqual(c.pv.map((s) => [s.slot, s.name]), [["roof1", "Dach 1"], ["west", "Westseite"]]);
+  assert.equal(c.battery.positive, "discharge");
+  assert.equal(c.grid, null); assert.equal(c.home, null);
+  const h = H({ "sensor.b": ["-800", "W"] });
+  assert.equal(signed(h, c.battery, "charge", "discharge"), 800); // negativ = Laden
+});
+test("YAML-Liste und Fehler", () => {
+  assert.equal(normalize({ pv: [{ slot: "roof1", entity: "sensor.a" }] }).pv.length, 1);
+  assert.throws(() => normalize({ pv: [{ slot: "roof1" }] }));
+  assert.throws(() => normalize({ grid: { power: "x", positive: "falsch" } }), /positive/);
+});
+test("Formular: jedes Feld hat Name und Beschriftung", () => {
+  const f = configForm();
+  const walk = (l) => l.forEach((s) => { assert.ok(s.name); s.schema ? walk(s.schema) : (assert.ok(s.selector), assert.ok(f.computeLabel(s), s.name)); });
+  walk(f.schema);
+  assert.throws(() => f.assertConfig({ pv: [] })); assert.doesNotThrow(() => f.assertConfig({}));
+});
+test("Ertrag und Verbrauch: Einzelfelder, Liste oder Text", () => {
+  assert.deepEqual(entities({ entity: "a", entity_3: "c", entity_2: "" }), ["a", "c"]);
+  assert.deepEqual(entities(["a", "b"]), ["a", "b"]); assert.deepEqual(entities("a"), ["a"]); assert.deepEqual(entities(undefined), []);
+  assert.deepEqual(normalize({ home: { entity: "x", entity_2: "y" } }).home, { name: "Haus", entity: ["x", "y"] });
 });

@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -74,26 +74,87 @@ export function signed(hass, cfg, plus, minus) {
   return v === null ? null : cfg.positive === minus ? -v : v;
 }
 
-export function validate(c) {
+/** Feste Plätze am Haus: Schlüssel in der Konfiguration -> Standardname */
+export const SLOTS = { roof1: "Dach 1", roof2: "Dach 2", south: "Südseite", west: "Westseite", balcony: "Balkon" };
+/** Bedeutung eines positiven Werts, falls nicht angegeben */
+const POSITIVE = { battery: "discharge", grid: "import" };
+const has = (o, keys) => !!o && keys.some((k) => list(o[k]).length > 0 && o[k] !== "");
+
+/** Sensoren aus Text, Liste oder { entity, entity_2, … } */
+export const entities = (v) => (v && typeof v === "object" && !Array.isArray(v)
+  ? ["entity", "entity_2", "entity_3", "entity_4"].flatMap((k) => list(v[k])) : list(v)).filter(Boolean);
+
+/** Bringt die Konfiguration in eine einheitliche Form. Noch leere Abschnitte werden ausgelassen. */
+export function normalize(c) {
   if (!c || typeof c !== "object") throw new Error("Konfiguration fehlt");
-  if (!Array.isArray(c.pv) || !c.pv.length) throw new Error("„pv“ muss eine Liste mit mindestens einer Teilanlage sein");
-  c.pv.forEach((s, i) => { if (!s?.slot || !s?.entity) throw new Error(`pv[${i}]: „slot“ und „entity“ sind Pflicht`); });
-  for (const [k, plus, minus] of [["battery", "charge", "discharge"], ["grid", "export", "import"]]) {
-    const b = c[k];
-    if (!b) continue;
-    if (!b.power && !b[plus] && !b[minus]) throw new Error(`${k}: „power“ oder „${plus}“/„${minus}“ angeben`);
-    if (b.power && ![plus, minus].includes(b.positive)) throw new Error(`${k}: „positive“ muss „${plus}“ oder „${minus}“ sein`);
+  const out = { ...c, title: c.title || "PV gesamt", threshold: c.threshold ?? 20 };
+  if (c.pv !== undefined) {
+    if (!Array.isArray(c.pv)) throw new Error("„pv“ muss eine Liste sein");
+    c.pv.forEach((s, i) => { if (!s?.slot || !s?.entity) throw new Error(`pv[${i}]: „slot“ und „entity“ sind Pflicht`); });
+    out.pv = c.pv;
+  } else {
+    out.pv = Object.keys(SLOTS).filter((k) => c[k]?.entity).map((k) => ({ ...c[k], slot: k, name: c[k].name || SLOTS[k] }));
   }
+  for (const [k, plus, minus] of [["battery", "charge", "discharge"], ["grid", "export", "import"]]) {
+    out[k] = has(c[k], ["power", plus, minus, "soc"]) ? { ...c[k], positive: c[k].positive || POSITIVE[k] } : null;
+    if (out[k] && ![plus, minus].includes(out[k].positive)) throw new Error(`${k}: „positive“ muss „${plus}“ oder „${minus}“ sein`);
+  }
+  const home = entities(c.home);
+  out.home = home.length ? { name: c.home.name || "Haus", entity: home } : null;
+  out.energy_today = entities(c.energy_today);
+  return out;
+}
+
+const entity = (name) => ({ name, selector: { entity: { filter: { domain: "sensor" } } } });
+const choice = (options) => ({ name: "positive", selector: { select: { mode: "dropdown", options: options.map(([value, label]) => ({ value, label })) } } });
+const watt = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box", unit_of_measurement: "W" } } });
+const section = (name, title, icon, schema) => ({ type: "expandable", name, title, icon, schema });
+
+/** Formular für den visuellen Editor von Home Assistant */
+export function configForm() {
+  const labels = {
+    title: "Überschrift", entity_2: "Sensor 2 (optional)", entity_3: "Sensor 3 (optional)", entity_4: "Sensor 4 (optional)", house_svg: "Hauszeichnung (Pfad)", threshold: "Ruheschwelle",
+    entity: "Sensor", name: "Beschriftung", max: "Leistung bei voller Helligkeit", power: "Leistung", soc: "Ladestand (%)",
+    positive: "Positiver Wert bedeutet", charge: "Getrennter Sensor: Laden", discharge: "Getrennter Sensor: Entladen",
+    import: "Getrennter Sensor: Netzbezug", export: "Getrennter Sensor: Einspeisung",
+  };
+  const helpers = {
+    entity_2: "Mehrere Sensoren werden summiert.",
+    house_svg: "Zum Beispiel /local/haus.svg. Leer lassen für das Beispielhaus.",
+    threshold: "Darunter stehen die Linien still. Standard: 20 W.",
+    max: "Standard: 2000 W.",
+    charge: "Nur ausfüllen, wenn es keinen gemeinsamen Leistungssensor gibt.",
+    import: "Nur ausfüllen, wenn es keinen gemeinsamen Leistungssensor gibt.",
+  };
+  return {
+    schema: [
+      ...Object.entries(SLOTS).map(([k, t]) => section(k, `PV ${t}`, "mdi:solar-panel", [entity("entity"), { name: "name", selector: { text: {} } }, watt("max", 50000)])),
+      section("energy_today", "PV-Ertrag heute", "mdi:counter", ["entity", "entity_2", "entity_3", "entity_4"].map(entity)),
+      section("battery", "Speicher", "mdi:home-battery", [entity("power"), choice([["discharge", "Entladen (Laden ist negativ)"], ["charge", "Laden (Entladen ist negativ)"]]), entity("soc"), entity("charge"), entity("discharge")]),
+      section("grid", "Netz", "mdi:transmission-tower", [entity("power"), choice([["import", "Netzbezug (Einspeisung ist negativ)"], ["export", "Einspeisung (Netzbezug ist negativ)"]]), entity("import"), entity("export")]),
+      section("home", "Hausverbrauch", "mdi:home-lightning-bolt", [entity("entity"), entity("entity_2"), entity("entity_3"), { name: "name", selector: { text: {} } }]),
+      { name: "house_svg", selector: { text: {} } },
+      { name: "title", selector: { text: {} } },
+      watt("threshold", 1000),
+    ],
+    computeLabel: (s) => labels[s.name],
+    computeHelper: (s) => helpers[s.name],
+    assertConfig: (c) => {
+      if (c.pv !== undefined) throw new Error("Die Schreibweise mit „pv:“ lässt sich nur als YAML bearbeiten.");
+      if (typeof c.energy_today === "string" || Array.isArray(c.energy_today) || Array.isArray(c.home?.entity))
+        throw new Error("Listen bei „energy_today“ und „home.entity“ lassen sich nur als YAML bearbeiten.");
+    },
+  };
 }
 
 const Base = globalThis.HTMLElement ?? class {};
 class HomebasePowerFlow extends Base {
   static getStubConfig() {
-    return { pv: [{ slot: "roof1", name: "Dach 1", entity: "sensor.pv1_power" }] };
+    return { battery: { positive: POSITIVE.battery }, grid: { positive: POSITIVE.grid } };
   }
+  static getConfigForm() { return configForm(); }
   setConfig(config) {
-    validate(config);
-    this._cfg = { threshold: 20, title: "PV gesamt", ...config };
+    this._cfg = normalize(config);
     this._built = false;
     this._last = null;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
@@ -162,6 +223,7 @@ class HomebasePowerFlow extends Base {
     if (c.battery) add("battery", "var(--hpf-good)", c.battery.power ?? c.battery.charge ?? c.battery.discharge, "Speicher");
     if (c.grid) add("grid", "var(--hpf-good)", c.grid.power ?? c.grid.export ?? c.grid.import, "Netz");
     if (c.home) add("home", "var(--hpf-home)", list(c.home.entity)[0], c.home.name ?? "Haus");
+    if (!c.pv.length) error = `${error} Noch keine PV-Sensoren ausgewählt.`.trim();
     if (missing.length) error = `${error} In der Hauszeichnung fehlt: ${missing.join(", ")}`.trim();
     err.hidden = !error;
     err.textContent = error;
@@ -250,7 +312,7 @@ class HomebasePowerFlow extends Base {
     const root = this.shadowRoot;
     root.querySelector(".total").textContent = this._fmt(total.value);
     root.querySelector(".sub").textContent = total.complete ? "" : "unvollständig";
-    if (c.energy_today) {
+    if (c.energy_today.length) {
       const e = sum(list(c.energy_today).map((id) => {
         const v = readPower(h, id), u = h.states[id]?.attributes?.unit_of_measurement;
         return v === null ? null : u === "Wh" ? v / 1000 : u === "MWh" ? v * 1000 : v;

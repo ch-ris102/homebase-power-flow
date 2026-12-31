@@ -19,8 +19,8 @@ const S={
  "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4]};
 const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today"];
 const card=document.querySelector("homebase-power-flow");
-card.setConfig({pv:[["roof1","Dach 1"],["roof2","Dach 2"],["south","Südseite"],["west","Westseite"],["balcony","Balkon"]].map(([slot,name])=>({slot,name,entity:"sensor."+slot})),
- battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:"sensor.home"},energy_today:"sensor.today"});
+card.setConfig({...Object.fromEntries(K.slice(0,5).map(k=>[k,{entity:"sensor."+k}])),
+ battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:["sensor.home"]},energy_today:["sensor.today"]});
 let cur="Mittag",dark=matchMedia("(prefers-color-scheme: dark)").matches;
 function go(){document.body.classList.toggle("dark",dark);d.setAttribute("aria-pressed",dark);
  card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"?"kWh":"W"}}]))};
