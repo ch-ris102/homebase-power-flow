@@ -79,4 +79,4 @@ Maße und Positionen stehen in `haus/generate.mjs`, danach `npm run build`. Das 
 
 ## Entwicklung
 
-`npm run build` zeichnet das Haus und erzeugt `dist/` und die Vorschauseiten, `npm test` prüft die Logik. Für ein Update die Version in `src/card.js` und `package.json` erhöhen und ein GitHub-Release `vX.Y.Z` anlegen.
+`npm run build` zeichnet das Haus und erzeugt `dist/` und die Vorschauseiten, `npm test` prüft die Logik. Für ein Update die Version in `src/card.js` und `package.json` erhöhen, bauen und auf `main` pushen. HACS folgt ohne GitHub-Releases dem Hauptzweig.
