@@ -8,7 +8,7 @@ Das mitgelieferte Haus ist ein **Platzhalter**. `demo/index.html` im Browser öf
 
 1. `dist/homebase-power-flow.js` nach `/config/www/` kopieren.
 2. Einstellungen → Dashboards → ⋮ → Ressourcen → Ressource hinzufügen:
-   URL `/local/homebase-power-flow.js?v=0.2.1`, Typ **JavaScript-Modul**.
+   URL `/local/homebase-power-flow.js?v=0.3.0`, Typ **JavaScript-Modul**.
    (Der Menüpunkt erscheint nur mit aktiviertem erweitertem Modus im Benutzerprofil.)
 3. Browser neu laden und im Dashboard eine manuelle Karte mit dem YAML unten anlegen.
 
@@ -32,6 +32,10 @@ west:    { entity: sensor.BEISPIEL_west }
 balcony: { entity: sensor.BEISPIEL_balkon }
 energy_today:
   entity: sensor.BEISPIEL_pv_ertrag_heute        # weitere mit entity_2 bis entity_4, werden summiert
+today:                      # Badges rechts oben, jeder Eintrag ist optional
+  home_energy: sensor.BEISPIEL_verbrauch_heute
+  import_energy: sensor.BEISPIEL_netzbezug_heute
+  export_energy: sensor.BEISPIEL_einspeisung_heute
 battery:
   power: sensor.BEISPIEL_batterie_leistung
   positive: discharge       # Standard: Laden ist negativ. Sonst: charge
@@ -56,7 +60,7 @@ Statt `power` gehen auch getrennte Sensoren: `charge`/`discharge` beim Speicher,
 
 Für Zeichnungen mit anderen Plätzen gibt es die reine YAML-Schreibweise `pv: [{ slot, name, entity, max }]`.
 
-W, kW und MW werden anhand der Einheit umgerechnet. Fehlt ein PV-Wert, steht dort „–“ und die Summe ist als „unvollständig“ markiert.
+W, kW und MW werden anhand der Einheit umgerechnet. Fehlt ein PV-Wert, steht dort „–“ und unter der Summe steht „Leistung unvollständig“.
 
 ## Eigene Hauszeichnung
 

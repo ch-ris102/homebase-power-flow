@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readPower, signed, sum, normalize, configForm, entities } from "../src/card.js";
+import { readPower, signed, sum, normalize, configForm, entities, readEnergy } from "../src/card.js";
 const H = (o) => ({ states: Object.fromEntries(Object.entries(o).map(([k, [s, u]]) => [k, { state: s, attributes: { unit_of_measurement: u } }])) });
 test("Einheiten und fehlende Werte", () => {
   const h = H({ a: ["1.5", "kW"], b: ["300", "W"], c: ["unavailable", "W"] });
@@ -40,4 +40,10 @@ test("Ertrag und Verbrauch: Einzelfelder, Liste oder Text", () => {
   assert.deepEqual(entities({ entity: "a", entity_3: "c", entity_2: "" }), ["a", "c"]);
   assert.deepEqual(entities(["a", "b"]), ["a", "b"]); assert.deepEqual(entities("a"), ["a"]); assert.deepEqual(entities(undefined), []);
   assert.deepEqual(normalize({ home: { entity: "x", entity_2: "y" } }).home, { name: "Haus", entity: ["x", "y"] });
+});
+test("Tages-Badges", () => {
+  assert.deepEqual(normalize({ today: { import_energy: "sensor.i", home_energy: "" } }).day, [["import_energy", "sensor.i"]]);
+  assert.deepEqual(normalize({}).day, []);
+  const h = H({ a: ["1500", "Wh"], b: ["2.5", "kWh"], c: ["0.004", "MWh"] });
+  assert.deepEqual(["a", "b", "c", "x"].map((k) => readEnergy(h, k)), [1.5, 2.5, 4, null]);
 });

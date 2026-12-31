@@ -12,18 +12,18 @@ button[aria-pressed=true]{background:#2a5f94;border-color:#2a5f94;color:#fff}p{f
 <script type="module">
 /*CARD*/
 const S={
- "Mittag":[2100,1950,820,640,390,2600,58,2400,900,14.2],
- "Nachmittag, Speicher voll":[1700,1500,420,1650,310,0,100,4000,1580,27.6],
- "Abend":[0,0,0,0,0,-1240,46,-6,1234,31.8],
- "Netzbezug":[0,0,0,0,0,0,10,-1870,1870,0],
- "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4]};
-const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today"];
+ "Mittag":[2100,1950,820,640,390,2600,58,2400,900,14.2,9.4,1.8,3.6],
+ "Nachmittag, Speicher voll":[1700,1500,420,1650,310,0,100,4000,1580,27.6,14.7,1.8,11.2],
+ "Abend":[0,0,0,0,0,-1240,46,-6,1234,31.8,18.9,2.1,12.4],
+ "Netzbezug":[0,0,0,0,0,0,10,-1870,1870,0,6.3,6.3,0],
+ "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4,7.2,1.1,null]};
+const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today","dh","di","de"];
 const card=document.querySelector("homebase-power-flow");
 card.setConfig({...Object.fromEntries(K.slice(0,5).map(k=>[k,{entity:"sensor."+k}])),
- battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:["sensor.home"]},energy_today:["sensor.today"]});
+ battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:["sensor.home"]},energy_today:["sensor.today"],today:{home_energy:"sensor.dh",import_energy:"sensor.di",export_energy:"sensor.de"}});
 let cur="Mittag",dark=matchMedia("(prefers-color-scheme: dark)").matches;
 function go(){document.body.classList.toggle("dark",dark);d.setAttribute("aria-pressed",dark);
- card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"?"kWh":"W"}}]))};
+ card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"||k[0]==="d"?"kWh":"W"}}]))};
  document.querySelectorAll("#s button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cur));
  const bg=dark?"#1b2129":"#fff";const hc=card.shadowRoot.querySelector("ha-card");if(hc){hc.style.background=bg;hc.style.borderRadius="14px"}}
 for(const n in S){const b=document.createElement("button");b.textContent=n;b.onclick=()=>{cur=n;go()};s.append(b)}

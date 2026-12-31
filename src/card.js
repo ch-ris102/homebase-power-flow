@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.2.1";
+const VERSION = "0.3.0";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -13,11 +13,21 @@ const CSS = `
  --grass:#587a5c;--earth-w:#57493d;--earth-s:#6a5a4c;--cellar:#79828d;--cellar-floor:#606974;--cellar-east:#6a737e;--frame:#929ba6;--pole:#a9b1bb;--rail:#8f98a3;
  --pill:rgba(20,25,32,.9);--pill-text:#f2f4f7;--pill-sub:#b4bdc9}
 ha-card{display:block;overflow:hidden;padding:14px 10px 8px;box-sizing:border-box}
-header{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;gap:12px}
+header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:0 6px 4px;gap:8px 10px}
+.total,.today{white-space:nowrap}
 .title{font-size:1rem;color:var(--secondary-text-color,#5b6572)}
 .total{font-size:1.9rem;line-height:1.1;font-weight:600;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
 .today{margin-top:4px;font-size:1.1rem;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
-.sub{font-size:.85rem;color:var(--secondary-text-color,#5b6572);text-align:right}
+.sub{width:0;min-width:100%;font-size:.85rem;color:var(--secondary-text-color,#5b6572)}
+.sub:empty{display:none}
+.day:not([hidden]){display:flex;flex-direction:column;gap:5px;margin-left:auto}
+.cap{font-size:.85rem;color:var(--secondary-text-color,#5b6572);text-align:right;padding-right:4px}
+.badge{display:flex;align-items:center;gap:6px;min-height:30px;padding:3px 9px 3px 7px;box-sizing:border-box;border:1.5px solid var(--c);border-radius:9px;
+ background:var(--pill);color:var(--pill-text);font:inherit;font-size:.85rem;line-height:1.1;cursor:pointer;text-align:left}
+.badge:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.badge svg{width:17px;height:17px;flex:none;fill:var(--c)}
+.badge .bn{flex:1;color:var(--pill-sub);white-space:nowrap}
+.badge .bv{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .err{padding:8px 6px;color:var(--error-color,#c62828);font-size:.85rem}
 svg{display:block;width:100%;height:auto}
 .grass{fill:var(--grass)}.earth-w{fill:var(--earth-w)}.earth-s{fill:var(--earth-s)}
@@ -55,6 +65,11 @@ export function readPower(hass, id) {
   const u = st.attributes?.unit_of_measurement;
   return u === "kW" ? n * 1000 : u === "MW" ? n * 1e6 : n;
 }
+/** Energie in kWh oder null */
+export function readEnergy(hass, id) {
+  const v = readPower(hass, id), u = hass?.states?.[id]?.attributes?.unit_of_measurement;
+  return v === null ? null : u === "Wh" ? v / 1000 : u === "MWh" ? v * 1000 : v;
+}
 const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
 /** Summe; complete=false, sobald ein Wert fehlt. value=null, wenn alle fehlen. */
@@ -76,6 +91,12 @@ export function signed(hass, cfg, plus, minus) {
 
 /** Feste Plätze am Haus: Schlüssel in der Konfiguration -> Standardname */
 export const SLOTS = { roof1: "Dach 1", roof2: "Dach 2", south: "Südseite", west: "Westseite", balcony: "Balkon" };
+/** Tages-Badges rechts oben: Schlüssel -> Text, Farbe, Symbol (24 x 24) */
+const DAY = {
+  home_energy: ["Verbrauch", "var(--hpf-home)", "M12 3 2.5 11.5H5V20h5v-6h4v6h5v-8.5h2.5z"],
+  import_energy: ["Netzbezug", "var(--hpf-warn)", "M10.5 3h3v9H18l-6 6-6-6h4.5zM4 19.5h16V22H4z"],
+  export_energy: ["Einspeisung", "var(--hpf-good)", "M10.5 18h3V9H18l-6-6-6 6h4.5zM4 19.5h16V22H4z"],
+};
 /** Bedeutung eines positiven Werts, falls nicht angegeben */
 const POSITIVE = { battery: "discharge", grid: "import" };
 const has = (o, keys) => !!o && keys.some((k) => list(o[k]).length > 0 && o[k] !== "");
@@ -101,6 +122,7 @@ export function normalize(c) {
   }
   const home = entities(c.home);
   out.home = home.length ? { name: c.home.name || "Haus", entity: home } : null;
+  out.day = Object.keys(DAY).filter((k) => typeof c.today?.[k] === "string" && c.today[k]).map((k) => [k, c.today[k]]);
   out.energy_today = entities(c.energy_today);
   return out;
 }
@@ -114,6 +136,7 @@ const section = (name, title, icon, schema) => ({ type: "expandable", name, titl
 export function configForm() {
   const labels = {
     title: "Überschrift", entity_2: "Sensor 2 (optional)", entity_3: "Sensor 3 (optional)", entity_4: "Sensor 4 (optional)", house_svg: "Hauszeichnung (Pfad)", threshold: "Ruheschwelle",
+    home_energy: "Heute im Haus verbraucht", import_energy: "Heute vom Netz bezogen", export_energy: "Heute ins Netz eingespeist",
     entity: "Sensor", name: "Beschriftung", max: "Leistung bei voller Helligkeit", power: "Leistung", soc: "Ladestand (%)",
     positive: "Positiver Wert bedeutet", charge: "Getrennter Sensor: Laden", discharge: "Getrennter Sensor: Entladen",
     import: "Getrennter Sensor: Netzbezug", export: "Getrennter Sensor: Einspeisung",
@@ -121,6 +144,7 @@ export function configForm() {
   const helpers = {
     entity_2: "Mehrere Sensoren werden summiert.",
     house_svg: "Zum Beispiel /local/haus.svg. Leer lassen für das Beispielhaus.",
+    home_energy: "Energiesensoren (kWh), die täglich auf 0 zurückgesetzt werden.",
     threshold: "Darunter stehen die Linien still. Standard: 20 W.",
     max: "Standard: 2000 W.",
     charge: "Nur ausfüllen, wenn es keinen gemeinsamen Leistungssensor gibt.",
@@ -130,6 +154,7 @@ export function configForm() {
     schema: [
       ...Object.entries(SLOTS).map(([k, t]) => section(k, `PV ${t}`, "mdi:solar-panel", [entity("entity"), { name: "name", selector: { text: {} } }, watt("max", 50000)])),
       section("energy_today", "PV-Ertrag heute", "mdi:counter", ["entity", "entity_2", "entity_3", "entity_4"].map(entity)),
+      section("today", "Tageswerte rechts oben", "mdi:calendar-today", Object.keys(DAY).map(entity)),
       section("battery", "Speicher", "mdi:home-battery", [entity("power"), choice([["discharge", "Entladen (Laden ist negativ)"], ["charge", "Laden (Entladen ist negativ)"]]), entity("soc"), entity("charge"), entity("discharge")]),
       section("grid", "Netz", "mdi:transmission-tower", [entity("power"), choice([["import", "Netzbezug (Einspeisung ist negativ)"], ["export", "Einspeisung (Netzbezug ist negativ)"]]), entity("import"), entity("export")]),
       section("home", "Hausverbrauch", "mdi:home-lightning-bolt", [entity("entity"), entity("entity_2"), entity("entity_3"), { name: "name", selector: { text: {} } }]),
@@ -202,9 +227,20 @@ class HomebasePowerFlow extends Base {
   }
   _build(svg, error) {
     const root = this.shadowRoot;
-    root.innerHTML = `<style>${CSS}</style><ha-card><header><div><div class="title"></div><div class="total">–</div><div class="today" hidden></div></div><div class="sub"></div></header><div class="err" hidden></div></ha-card>`;
+    root.innerHTML = `<style>${CSS}</style><ha-card><header><div><div class="title"></div><div class="total">–</div><div class="today" hidden></div><div class="sub"></div></div><div class="day" hidden><div class="cap">Heute in kWh</div></div></header><div class="err" hidden></div></ha-card>`;
     root.querySelector(".title").textContent = this._cfg.title;
-    const err = root.querySelector(".err");
+    const err = root.querySelector(".err"), day = root.querySelector(".day");
+    day.hidden = !this._cfg.day.length;
+    this._badges = this._cfg.day.map(([key, id]) => {
+      const [text, color, icon] = DAY[key], b = document.createElement("button");
+      b.type = "button";
+      b.className = "badge";
+      b.style.setProperty("--c", color);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span class="bn">${text}</span><span class="bv">–</span>`;
+      b.addEventListener("click", () => this._moreInfo(id));
+      day.append(b);
+      return [id, b.querySelector(".bv")];
+    });
     this._flows = {}; this._pills = {}; this._panels = {};
     const c = this._cfg, missing = [];
     svg.setAttribute("role", "group");
@@ -251,11 +287,18 @@ class HomebasePowerFlow extends Base {
     g.setAttribute("role", "button");
     g.setAttribute("tabindex", "0");
     g.innerHTML = `<rect x="-46" y="-25" width="92" height="50" rx="9"/><text class="n" y="-6"></text><text class="v" y="16"></text>`;
-    const open = () => entity && this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: entity } }));
+    const open = () => this._moreInfo(entity);
     g.addEventListener("click", open);
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     anchor.after(g);
     return { g, name, rect: g.querySelector("rect"), n: g.querySelector(".n"), v: g.querySelector(".v") };
+  }
+  _moreInfo(entityId) {
+    if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
+  }
+  _num(v) {
+    const opt = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+    return v === null ? "–" : v.toLocaleString(this._hass?.locale?.language ?? "de-AT", opt);
   }
   _setPill(slot, name, value, color) {
     const p = this._pills[slot];
@@ -296,7 +339,7 @@ class HomebasePowerFlow extends Base {
     if (!this._built || !this._hass || !this.isConnected) return;
     const h = this._hass, c = this._cfg, t = c.threshold;
     this.classList.toggle("dark", !!h.themes?.darkMode);
-    const ids = [...c.pv.map((s) => s.entity), ...Object.values(c.battery ?? {}), ...Object.values(c.grid ?? {}), ...list(c.home?.entity), ...list(c.energy_today)];
+    const ids = [...c.pv.map((s) => s.entity), ...Object.values(c.battery ?? {}), ...Object.values(c.grid ?? {}), ...list(c.home?.entity), ...c.energy_today, ...c.day.map(([, id]) => id)];
     const key = ids.map((i) => h.states[i]?.state).join("|") + (h.locale?.language ?? "");
     if (key === this._last) return;
     this._last = key;
@@ -311,16 +354,17 @@ class HomebasePowerFlow extends Base {
     const total = sum(pv.map((w) => (w === null ? null : Math.max(0, w))));
     const root = this.shadowRoot;
     root.querySelector(".total").textContent = this._fmt(total.value);
-    root.querySelector(".sub").textContent = total.complete ? "" : "unvollständig";
+    const notes = total.complete ? [] : ["Leistung unvollständig"];
     if (c.energy_today.length) {
-      const e = sum(list(c.energy_today).map((id) => {
-        const v = readPower(h, id), u = h.states[id]?.attributes?.unit_of_measurement;
-        return v === null ? null : u === "Wh" ? v / 1000 : u === "MWh" ? v * 1000 : v;
-      }));
+      const e = sum(c.energy_today.map((id) => readEnergy(h, id)));
       const today = root.querySelector(".today");
       today.hidden = false;
-      today.textContent = `Heute ${e.value === null ? "–" : e.value.toLocaleString(h.locale?.language ?? "de-AT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh${e.complete ? "" : " (unvollständig)"}`;
+      today.textContent = `Heute ${this._num(e.value)} kWh`;
+      if (!e.complete) notes.push("Ertrag unvollständig");
     }
+
+    root.querySelector(".sub").textContent = notes.join(", ");
+    for (const [id, el] of this._badges) el.textContent = this._num(readEnergy(h, id));
 
     const two = (slot, cfg, plus, minus, namePlus, nameMinus, idle, extra) => {
       const w = signed(h, cfg, plus, minus);
