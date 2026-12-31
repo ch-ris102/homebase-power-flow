@@ -22,12 +22,13 @@ const panel = (id, draw) => { o.push(`<g id="panel-${id}" class="panel">`); draw
 const mod = (fn, u, v) => quad("module", fn, u + 0.03, u + MW - 0.03, v + 0.03, v + MH - 0.03);
 
 const L = 10.4, W = 12.7, ZB = 6.15, KB = -3.2, XR = 8.9, XS = 5.8;
-const rz = (y) => 7.85 + 0.56 * y;                       // Süddach
+const rz = (y) => 7.85 + Math.tan(21 * Math.PI / 180) * y; // Süddach, 21°
 const roof = (x, y) => [x, y, rz(y)];
-const nz = (y) => 13.5 - 0.56 * (y - 4.6);                 // Norddach
+const ZF = 12.55;                                        // First
+const nz = (y) => ZF - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
-o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -26 660 661">
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 635">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
@@ -72,21 +73,21 @@ const BX = 14.1, BN = 5, BZ = 2.95;
 poly("deck", [XR, 1.2, BZ], [BX, 1.2, BZ], [BX, BN, BZ], [XR, BN, BZ]);
 quad("wood", south(BN), L, BX, BZ, 4.15);
 poly("wood-w", [BX, -1, BZ], [BX, BN, BZ], [BX, BN, 4.15], [BX, -1, 4.15]);
-quad("yellow", south(5.4), 0, L, rz(5.2), 12.85);
-for (const [a, b] of [[1.4, 3.3], [4.5, 5.3], [6.9, 8.5]]) win(south(5.4), a, b, 11.4, 12.2, "glass");
+quad("yellow", south(5.4), 0, L, rz(5.2), ZF - 0.65);
+for (const [a, b] of [[1.4, 3.3], [4.5, 5.3], [6.9, 8.5]]) win(south(5.4), a, b, 10.45, 11.25, "glass");
 poly("grey-w", west(0, ZB), west(W, ZB), west(W, nz(W)), west(5.4, nz(5.4)), west(5.4, rz(5.4)), west(0, rz(0)));
 quad("white-w", west, 0, W, 0, ZB);
 for (const w of [[10.5, 11.7, 6.8, 7.5], [8.7, 9.6, 7.6, 8.7], [7, 8, 7.6, 8.7], [10.4, 11.4, 5.1, 5.9], [8.6, 9.4, 4.7, 5.8], [6.8, 7.8, 4.7, 5.8], [8.6, 9.4, 1.6, 2.8], [6.8, 7.8, 1.6, 2.8], [2.2, 3.4, 1.5, 2.8]]) win(west, ...w, "glass");
-win(west, 3.3, 4.4, 7.5, 8.7, "blind"); win(west, 2.2, 3.4, 4.5, 5.7, "blind");
+win(west, 3.5, 4.5, 7.35, 8.25, "blind"); win(west, 2.2, 3.4, 4.5, 5.7, "blind");
 quad("white-s", south(1.2), XS - 1.2, XR, 0, ZB); quad("grey-s", south(1.2), XS - 1.2, XR, ZB, 8);
 win(south(1.2), 6.3, 8, 4.4, 5.5, "glass"); win(south(1.2), 6.3, 8, 1, 2.3, "glass");
 poly("deck", [XS, -1, BZ], [BX, -1, BZ], [BX, 1.2, BZ], [XS, 1.2, BZ]);
 quad("white-s", south(0), 0, XS, 0, ZB); quad("grey-s", south(0), 0, XS, ZB, rz(0));
 win(south(0), 2.25, 4, 4.2, 5.5, "glass"); win(south(0), 2.25, 4, 1.2, 2.5, "glass");
 // Obere Dachkante, Ortgang
-quad("fascia", south(4.6), RX0, RX1, 13.22, 13.5);
-poly("fascia2", [RX0, 4.6, 13.22], [RX0, 13.5, nz(13.5) - 0.28], [RX0, 13.5, nz(13.5) - 0.5], [RX0, 4.6, 12.95]);
-poly("fascia", [RX0, 4.6, 13.5], [RX0, 13.5, nz(13.5)], [RX0, 13.5, nz(13.5) - 0.3], [RX0, 4.6, 13.2]);
+quad("fascia", south(4.6), RX0, RX1, ZF - 0.28, ZF);
+poly("fascia2", [RX0, 4.6, ZF - 0.28], [RX0, 13.5, nz(13.5) - 0.28], [RX0, 13.5, nz(13.5) - 0.5], [RX0, 4.6, ZF - 0.55]);
+poly("fascia", [RX0, 4.6, ZF], [RX0, 13.5, nz(13.5)], [RX0, 13.5, nz(13.5) - 0.3], [RX0, 4.6, ZF - 0.3]);
 // Süddach
 const E = -0.85;
 poly("tiles", roof(RX0, E), roof(RX1, E), roof(RX1, 5.4), roof(RX0, 5.4));
@@ -94,15 +95,15 @@ poly("flash", roof(0, 5.1), roof(L, 5.1), [L, 5.4, rz(5.4) + 0.15], [0, 5.4, rz(
 poly("fascia2", [RX0, E, rz(E) - 0.28], [RX0, 5.7, rz(5.7) - 0.28], [RX0, 5.7, rz(5.7) - 0.5], [RX0, E, rz(E) - 0.5]);
 poly("fascia", [RX0, E, rz(E)], [RX0, 5.7, rz(5.7)], [RX0, 5.7, rz(5.7) - 0.3], [RX0, E, rz(E) - 0.3]);
 quad("fascia", south(E), RX0, RX1, rz(E) - 0.2, rz(E));
-box("chim", 5.1, 5.9, 4, 4.6, rz(4), 12);
+box("chim", 5.1, 5.9, 4, 4.6, rz(4), 11.2);
 for (const x of [2.2, 8.2]) poly("blind", roof(x, 1), roof(x + 0.9, 1), roof(x + 0.9, 2.2), roof(x, 2.2));
 // Solarthermie (keine PV)
 for (const x of [9.5, 6.75, 5.65, 4.55, 3.45, 0.4]) {
-  if (x !== 6.75 && x !== 5.65 && x !== 4.55) line("leg", roof(x, 2.7), [x, 2.7, rz(2.7) + 0.85]);
-  poly("collector", [x, 1.2, rz(1.2) + 0.12], [x + 1.08, 1.2, rz(1.2) + 0.12], [x + 1.08, 2.7, rz(2.7) + 0.85], [x, 2.7, rz(2.7) + 0.85]);
+  if (x !== 6.75 && x !== 5.65 && x !== 4.55) line("leg", roof(x, 2.7), [x, 2.7, rz(2.7) + 1]);
+  poly("collector", [x, 1.2, rz(1.2) + 0.12], [x + 1.08, 1.2, rz(1.2) + 0.12], [x + 1.08, 2.7, rz(2.7) + 1], [x, 2.7, rz(2.7) + 1]);
 }
 // PV-Module
-const rs = (x, v) => roof(x, -0.55 + v * 0.95);
+const rs = (x, v) => roof(x, -0.55 + v * 0.94);
 panel("roof1", () => [0, 1, 2].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
 panel("roof2", () => [3, 4, 5].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
 const T = 0.3 + 5 * MH;

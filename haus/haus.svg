@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -26 660 661">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 635">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
@@ -40,18 +40,18 @@
 <polygon class="side-t" points="397.2,478.4 425.5,466.7 418.9,464 390.6,475.7"/>
 </g>
 <g class="pole"><path d="M616.8 359.2V199.6M596.8 211.6h40M602.8 225.6h28"/></g>
-<polygon class="yellow" points="384.1,376.3 416.8,362.8 416.8,52.9 384.1,66.4"/>
+<polygon class="yellow" points="384.1,376.3 416.8,362.8 416.8,80 384.1,93.5"/>
 <polygon class="deck" points="475.5,330 588.6,283.2 505.9,249 392.8,295.8"/>
 <polygon class="wood" points="425.5,282.3 505.9,249 505.9,214.8 425.5,248.1"/>
 <polygon class="wood-w" points="636.4,303 505.9,249 505.9,214.8 636.4,268.8"/>
-<polygon class="yellow" points="190.5,149.7 416.8,56.1 416.8,-3.4 190.5,90.2"/>
-<polygon class="trim" points="217.7,124.5 265.6,104.7 265.6,73.4 217.7,93.2"/>
-<polygon class="glass" points="221,118.9 262.3,101.8 262.3,79 221,96.1"/>
-<polygon class="trim" points="285.2,96.6 309.1,86.7 309.1,55.4 285.2,65.3"/>
-<polygon class="glass" points="288.4,91 305.8,83.8 305.8,61 288.4,68.2"/>
-<polygon class="trim" points="337.4,75 378.7,57.9 378.7,26.6 337.4,43.7"/>
-<polygon class="glass" points="340.6,69.4 375.4,55 375.4,32.2 340.6,46.6"/>
-<polygon class="grey-w" points="308,329.7 31.8,215.4 31.8,135.2 190.5,84.4 190.5,146.5 308,281.3"/>
+<polygon class="yellow" points="190.5,175.8 416.8,82.2 416.8,23.7 190.5,117.3"/>
+<polygon class="trim" points="217.7,151.6 265.6,131.8 265.6,100.5 217.7,120.3"/>
+<polygon class="glass" points="221,146 262.3,128.9 262.3,106.1 221,123.2"/>
+<polygon class="trim" points="285.2,123.7 309.1,113.8 309.1,82.4 285.2,92.4"/>
+<polygon class="glass" points="288.4,118.1 305.8,110.9 305.8,88.1 288.4,95.3"/>
+<polygon class="trim" points="337.4,102.1 378.7,85 378.7,53.7 337.4,70.8"/>
+<polygon class="glass" points="340.6,96.5 375.4,82.1 375.4,59.3 340.6,73.7"/>
+<polygon class="grey-w" points="308,329.7 31.8,215.4 31.8,162.3 190.5,111.5 190.5,173.6 308,281.3"/>
 <polygon class="white-w" points="308,505 31.8,390.7 31.8,215.4 308,329.7"/>
 <polygon class="trim" points="82.9,222.3 50.3,208.8 50.3,180.3 82.9,193.8"/>
 <polygon class="glass" points="79.6,216.7 53.5,205.9 53.5,186 79.6,196.8"/>
@@ -71,8 +71,8 @@
 <polygon class="glass" points="160.1,398.2 138.4,389.2 138.4,355 160.1,364"/>
 <polygon class="trim" points="263.4,448.1 230.8,434.6 230.8,389 263.4,402.5"/>
 <polygon class="glass" points="260.1,442.4 234.1,431.6 234.1,394.6 260.1,405.4"/>
-<polygon class="trim" points="239.5,267.2 209,254.6 209,211.8 239.5,224.4"/>
-<polygon class="blind" points="236.2,261.6 212.3,251.7 212.3,217.5 236.2,227.4"/>
+<polygon class="trim" points="235.1,269.7 206.9,258 206.9,223.8 235.1,235.5"/>
+<polygon class="blind" points="231.9,264 210.1,255 210.1,229.4 231.9,238.4"/>
 <polygon class="trim" points="263.4,362.6 230.8,349.1 230.8,306.3 263.4,319.8"/>
 <polygon class="blind" points="260.1,357 234.1,346.1 234.1,312 260.1,322.8"/>
 <polygon class="white-s" points="381.9,452.8 475.5,414.1 475.5,238.8 381.9,277.5"/>
@@ -88,39 +88,39 @@
 <polygon class="glass" points="356.9,365.1 395,349.3 395,312.3 356.9,328"/>
 <polygon class="trim" points="353.7,456.2 398.3,437.7 398.3,392.1 353.7,410.6"/>
 <polygon class="glass" points="356.9,450.6 395,434.8 395,397.8 356.9,413.5"/>
-<polygon class="fascia" points="194.9,92.2 449.4,-13.1 449.4,-21 194.9,84.3"/>
-<polygon class="fascia2" points="194.9,92.2 1.3,154.2 1.3,160.4 194.9,99.9"/>
-<polygon class="fascia" points="194.9,84.3 1.3,146.2 1.3,154.7 194.9,92.8"/>
-<polygon class="tiles" points="313.4,307.9 567.9,202.6 432,46.6 177.5,151.9"/>
-<polygon class="flash" points="197.1,154 423.3,60.4 416.8,48.6 190.5,142.2"/>
-<polygon class="fascia2" points="313.4,315.9 171,152.4 171,158.7 313.4,322.1"/>
-<polygon class="fascia" points="313.4,307.9 171,144.4 171,153 313.4,316.4"/>
-<polygon class="fascia" points="313.4,313.6 567.9,208.3 567.9,202.6 313.4,307.9"/>
+<polygon class="fascia" points="194.9,119.3 449.4,14 449.4,6 194.9,111.3"/>
+<polygon class="fascia2" points="194.9,119.3 1.3,181.2 1.3,187.5 194.9,127"/>
+<polygon class="fascia" points="194.9,111.3 1.3,173.3 1.3,181.8 194.9,119.9"/>
+<polygon class="tiles" points="313.4,303.6 567.9,198.3 432,73.7 177.5,179"/>
+<polygon class="flash" points="197.1,179.6 423.3,86 416.8,75.7 190.5,169.3"/>
+<polygon class="fascia2" points="313.4,311.6 171,181 171,187.3 313.4,317.9"/>
+<polygon class="fascia" points="313.4,303.6 171,173 171,181.6 313.4,312.2"/>
+<polygon class="fascia" points="313.4,309.3 567.9,204 567.9,198.3 313.4,303.6"/>
 <g class="chim">
-<polygon class="side-w" points="331.9,135.5 318.9,130.1 318.9,75.7 331.9,81.1"/>
-<polygon class="side-s" points="331.9,135.5 349.3,128.3 349.3,73.9 331.9,81.1"/>
-<polygon class="side-t" points="331.9,81.1 349.3,73.9 336.3,68.5 318.9,75.7"/>
+<polygon class="side-w" points="331.9,155.6 318.9,150.2 318.9,98.5 331.9,103.9"/>
+<polygon class="side-s" points="331.9,155.6 349.3,148.4 349.3,96.7 331.9,103.9"/>
+<polygon class="side-t" points="331.9,103.9 349.3,96.7 336.3,91.3 318.9,98.5"/>
 </g>
-<polygon class="blind" points="334.1,236.5 353.7,228.4 327.6,198.5 308,206.6"/>
-<polygon class="blind" points="464.6,182.5 484.2,174.4 458.1,144.5 438.5,152.6"/>
-<polyline class="leg" points="455.9,128.4 455.9,104.2"/>
-<polygon class="collector" points="488.5,162.4 512,152.7 479.4,94.4 455.9,104.2"/>
-<polygon class="collector" points="428.7,187.2 452.2,177.4 419.6,119.2 396.1,128.9"/>
-<polygon class="collector" points="404.8,197.1 428.3,187.3 395.7,129.1 372.2,138.8"/>
-<polygon class="collector" points="380.9,207 404.4,197.2 371.7,139 348.2,148.7"/>
-<polyline class="leg" points="324.3,182.8 324.3,158.6"/>
-<polygon class="collector" points="356.9,216.9 380.4,207.1 347.8,148.9 324.3,158.6"/>
-<polyline class="leg" points="258,210.3 258,186.1"/>
-<polygon class="collector" points="290.6,244.3 314.1,234.6 281.5,176.3 258,186.1"/>
+<polygon class="blind" points="334.1,241.5 353.7,233.4 327.6,209.5 308,217.6"/>
+<polygon class="blind" points="464.6,187.5 484.2,179.4 458.1,155.5 438.5,163.6"/>
+<polyline class="leg" points="455.9,141.9 455.9,113.4"/>
+<polygon class="collector" points="488.5,168.4 512,158.7 479.4,103.7 455.9,113.4"/>
+<polygon class="collector" points="428.7,193.2 452.2,183.5 419.6,128.5 396.1,138.2"/>
+<polygon class="collector" points="404.8,203.1 428.3,193.4 395.7,138.4 372.2,148.1"/>
+<polygon class="collector" points="380.9,213 404.4,203.3 371.7,148.3 348.2,158"/>
+<polyline class="leg" points="324.3,196.4 324.3,167.9"/>
+<polygon class="collector" points="356.9,222.9 380.4,213.2 347.8,158.2 324.3,167.9"/>
+<polyline class="leg" points="258,223.8 258,195.3"/>
+<polygon class="collector" points="290.6,250.3 314.1,240.6 281.5,185.6 258,195.3"/>
 <g id="panel-roof1" class="panel">
-<polygon class="module" points="317.8,294.9 354.8,279.6 332.7,254.2 295.7,269.5"/>
-<polygon class="module" points="356.1,279.1 393.1,263.8 371,238.4 334,253.7"/>
-<polygon class="module" points="394.4,263.2 431.4,247.9 409.2,222.6 372.3,237.9"/>
+<polygon class="module" points="317.8,292.3 354.8,277 332.9,257 296,272.3"/>
+<polygon class="module" points="356.1,276.5 393.1,261.2 371.2,241.1 334.2,256.4"/>
+<polygon class="module" points="394.4,260.6 431.4,245.3 409.5,225.3 372.5,240.6"/>
 </g>
 <g id="panel-roof2" class="panel">
-<polygon class="module" points="432.7,247.4 469.6,232.1 447.5,206.7 410.6,222"/>
-<polygon class="module" points="470.9,231.6 507.9,216.3 485.8,190.9 448.8,206.2"/>
-<polygon class="module" points="509.2,215.7 546.2,200.4 524.1,175 487.1,190.3"/>
+<polygon class="module" points="432.7,244.8 469.6,229.5 447.8,209.4 410.8,224.7"/>
+<polygon class="module" points="470.9,228.9 507.9,213.6 486,193.6 449.1,208.9"/>
+<polygon class="module" points="509.2,213.1 546.2,197.8 524.3,177.8 487.4,193.1"/>
 </g>
 <g id="panel-west" class="panel">
 <polygon class="module" points="304.1,333 267.1,317.7 267.1,287.2 304.1,302.5"/>
@@ -160,8 +160,8 @@
 <polygon class="module" points="587.7,323.2 624.7,307.9 624.7,277.4 587.7,292.7"/>
 </g>
 </g><g id="flows">
-<path id="flow-roof1" class="flow" d="M374.3 272.5 L380.9 282.8 L438.5 259 L420 259.1 L420 485.7"/>
-<path id="flow-roof2" class="flow" d="M489.6 224.8 L496.1 235.1 L441.8 257.6 L423.3 257.8 L423.3 484.4"/>
+<path id="flow-roof1" class="flow" d="M374.3 269.7 L380.9 278.6 L438.5 254.7 L420 259.1 L420 485.7"/>
+<path id="flow-roof2" class="flow" d="M489.6 222 L496.1 230.9 L441.8 253.4 L423.3 257.8 L423.3 484.4"/>
 <path id="flow-west" class="flow" d="M209 455.5 L209 460.6 L308 501.6 L413.5 457.9 L413.5 488.4"/>
 <path id="flow-south" class="flow" d="M350.4 392 L416.8 364.5 L416.8 487.1"/>
 <path id="flow-balcony" class="flow" d="M472.2 371 L426.5 381.9 L426.5 483"/>
@@ -169,8 +169,8 @@
 <path id="flow-grid" class="flow" d="M425.5 488.1 L612.5 416.1 L616.8 367.8 L616.8 216.7"/>
 <path id="flow-home" class="flow" d="M425.5 473.8 L469 461.2 L469 404.2"/>
 </g><g id="labels">
-<circle id="label-roof1" class="anchor" cx="279.7" cy="170.7" r="1"/>
-<circle id="label-roof2" class="anchor" cx="403.7" cy="119.4" r="1"/>
+<circle id="label-roof1" class="anchor" cx="279.7" cy="188.8" r="1"/>
+<circle id="label-roof2" class="anchor" cx="403.7" cy="137.5" r="1"/>
 <circle id="label-west" class="anchor" cx="129.7" cy="334.3" r="1"/>
 <circle id="label-south" class="anchor" cx="375.4" cy="440.1" r="1"/>
 <circle id="label-balcony" class="anchor" cx="601.6" cy="373" r="1"/>
