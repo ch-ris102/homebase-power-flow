@@ -30,11 +30,11 @@ const RX0 = -0.6, RX1 = 11.1;
 o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 35 660 583">
 <style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
-.collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
+.collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
 .chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
 :host(.dark) .trim{fill:#8d949c}:host(.dark) .white-w{fill:#686f78}:host(.dark) .white-s{fill:#7b838c}:host(.dark) .grey-w{fill:#50555d}:host(.dark) .grey-s{fill:#5f656d}
 :host(.dark) .yellow{fill:#a3984a}:host(.dark) .glass{fill:#c2a95e}:host(.dark) .blind{fill:#6d747c}:host(.dark) .tiles{fill:#2a2d32}:host(.dark) .fascia{fill:#17191c}:host(.dark) .collector{fill:#646b74;stroke:#8b929a}
-:host(.dark) .wood{fill:#4a392f}:host(.dark) .wood-w{fill:#372a23}:host(.dark) .post{stroke:#7c8387}</style>`);
+:host(.dark) .deck{fill:#6f6559}:host(.dark) .wood{fill:#4a392f}:host(.dark) .wood-w{fill:#372a23}:host(.dark) .post{stroke:#7c8387}</style>`);
 const X0 = -1, X1 = 15.8, Y1 = 13.2, ZE = -3.7;
 const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
 o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
@@ -54,6 +54,11 @@ box("inverter", 4.4, 5.7, 0.3, 0.6, -1.45, -0.55);
 
 // Wände, von hinten nach vorne
 quad("yellow", south(5.4), XR, L, 0, rz(5.4));
+// Balkonboden: läuft ums Südosteck bis zur Ostwand. Hinterer Teil samt Geländer liegt hinter den Südwänden.
+const BX = 14.1, BN = 5, BZ = 2.95;
+poly("deck", [XR, 1.2, BZ], [BX, 1.2, BZ], [BX, BN, BZ], [XR, BN, BZ]);
+quad("wood", south(BN), L, BX, BZ, 4.15);
+poly("wood-w", [BX, -1, BZ], [BX, BN, BZ], [BX, BN, 4.15], [BX, -1, 4.15]);
 quad("yellow", south(5.4), 0, L, rz(5.2), 12.85);
 for (const [a, b] of [[1.4, 3.3], [4.5, 5.3], [6.9, 8.5]]) win(south(5.4), a, b, 11.4, 12.2, "glass");
 poly("grey-w", west(0, ZB), west(W, ZB), west(W, nz(W)), west(5.4, nz(5.4)), west(5.4, rz(5.4)), west(0, rz(0)));
@@ -62,6 +67,7 @@ for (const w of [[10.5, 11.7, 6.8, 7.5], [8.7, 9.6, 7.6, 8.7], [7, 8, 7.6, 8.7],
 win(west, 3.3, 4.4, 7.5, 8.7, "blind"); win(west, 2.2, 3.4, 4.5, 5.7, "blind");
 quad("white-s", south(1.2), XS - 1.2, XR, 0, ZB); quad("grey-s", south(1.2), XS - 1.2, XR, ZB, 8);
 win(south(1.2), 6.3, 8, 4.4, 5.5, "glass"); win(south(1.2), 6.3, 8, 1, 2.3, "glass");
+poly("deck", [XS, -1, BZ], [BX, -1, BZ], [BX, 1.2, BZ], [XS, 1.2, BZ]);
 quad("white-s", south(0), 0, XS, 0, ZB); quad("grey-s", south(0), 0, XS, ZB, rz(0));
 win(south(0), 2.25, 4, 4.2, 5.5, "glass"); win(south(0), 2.25, 4, 1.2, 2.5, "glass");
 // Obere Dachkante mit Sparren, Ortgang
