@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "house": "node tools/generate-house.mjs > examples/haus-beispiel.svg",
+    "haus": "node haus/generate.mjs > haus/haus.svg",
     "build": "node tools/build.mjs",
     "test": "node --test"
   }

@@ -1,0 +1,114 @@
+// Zeichnet das Haus (Ansicht Südwest) nach Drohnenfotos. Maße geschätzt, Maßstab: Modul 1,76 x 1,13 m.
+// x = Osten, y = Norden, z = Höhe (m). Aufruf: npm run haus
+const S = 25, OX = 308, OY = 505;
+const p = (x, y, z) => [OX + (x - y) * 0.87 * S, OY - ((x + y) * 0.36 + z * 0.96) * S];
+const f = (n) => +n.toFixed(1);
+const pts = (a) => a.map((q) => p(...q).map(f).join(",")).join(" ");
+const o = [];
+const poly = (cls, ...a) => o.push(`<polygon class="${cls}" points="${pts(a)}"/>`);
+const line = (cls, ...a) => o.push(`<polyline class="${cls}" points="${pts(a)}"/>`);
+const flow = (id, ...a) => o.push(`<path id="flow-${id}" class="flow" d="M${a.map((q) => p(...q).map(f).join(" ")).join(" L")}"/>`);
+const label = (id, ...q) => { const [x, y] = p(...q); o.push(`<circle id="label-${id}" class="anchor" cx="${f(x)}" cy="${f(y)}" r="1"/>`); };
+const south = (y) => (x, z) => [x, y, z];
+const west = (y, z) => [0, y, z];
+const quad = (cls, fn, a, b, c, d) => poly(cls, fn(a, c), fn(b, c), fn(b, d), fn(a, d));
+const win = (fn, a, b, c, d, cls = "window") => { quad("trim", fn, a - 0.15, b + 0.15, c - 0.15, d + 0.15); quad(cls, fn, a, b, c, d); };
+const box = (cls, x0, x1, y0, y1, z0, z1) => { o.push(`<g class="${cls}">`);
+  poly("side-w", [x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]);
+  poly("side-s", [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+  poly("side-t", [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); o.push("</g>"); };
+const MW = 1.76, MH = 1.13;
+const panel = (id, draw) => { o.push(`<g id="panel-${id}" class="panel">`); draw(); o.push("</g>"); };
+const mod = (fn, u, v) => quad("module", fn, u + 0.03, u + MW - 0.03, v + 0.03, v + MH - 0.03);
+
+const L = 10.4, W = 12.7, ZB = 6.15, KB = -3.2, XR = 8.9, XS = 5.8;
+const rz = (y) => 7.85 + 0.56 * y;                       // Süddach
+const roof = (x, y) => [x, y, rz(y)];
+const nz = (y) => 13.5 - 0.56 * (y - 4.6);                 // Norddach
+const RX0 = -0.6, RX1 = 11.1;
+
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 35 660 583">
+<style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
+.glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
+.collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
+.chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
+:host(.dark) .trim{fill:#8d949c}:host(.dark) .white-w{fill:#686f78}:host(.dark) .white-s{fill:#7b838c}:host(.dark) .grey-w{fill:#50555d}:host(.dark) .grey-s{fill:#5f656d}
+:host(.dark) .yellow{fill:#a3984a}:host(.dark) .glass{fill:#c2a95e}:host(.dark) .blind{fill:#6d747c}:host(.dark) .tiles{fill:#2a2d32}:host(.dark) .fascia{fill:#17191c}:host(.dark) .collector{fill:#646b74;stroke:#8b929a}
+:host(.dark) .wood{fill:#4a392f}:host(.dark) .wood-w{fill:#372a23}:host(.dark) .post{stroke:#7c8387}</style>`);
+const X0 = -1, X1 = 15.8, Y1 = 13.2, ZE = -3.7;
+const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
+o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
+poly("grass", [X0, 0, 0], [X1, 0, 0], [X1, Y1, 0], [X0, Y1, 0]);
+poly("earth-w", [X0, 0, 0], [X0, Y1, 0], [X0, Y1, ZE], [X0, 0, ZE]);
+poly("earth-s", [X0, 0, 0], [X1, 0, 0], [X1, 0, ZE], [X0, 0, ZE]);
+quad("cellar-frame", south(0), 0, L, KB - 0.2, 0);
+o.push(`<g clip-path="url(#hpf-keller)">`);
+poly("cellar-back", ...cell);
+poly("cellar-floor", [0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 2.5, KB], [0.2, 2.5, KB]);
+poly("cellar-east", [L - 0.2, 0, KB], [L - 0.2, 2.5, KB], [L - 0.2, 2.5, 0], [L - 0.2, 0, 0]);
+o.push("</g>");
+box("battery", 4.2, 5.9, 0.2, 0.8, KB, -1.95);
+box("inverter", 4.4, 5.7, 0.3, 0.6, -1.45, -0.55);
+{ const [a, b] = p(15.2, 1, 0), [, d] = p(15.2, 1, 5.6);
+  o.push(`<g class="pole"><path d="M${f(a)} ${f(b)}V${f(d)}M${f(a - 20)} ${f(d + 12)}h40M${f(a - 14)} ${f(d + 26)}h28"/></g>`); }
+
+// Wände, von hinten nach vorne
+quad("yellow", south(5.4), XR, L, 0, rz(5.4));
+quad("yellow", south(5.4), 0, L, rz(5.2), 12.85);
+for (const [a, b] of [[1.4, 3.3], [4.5, 5.3], [6.9, 8.5]]) win(south(5.4), a, b, 11.4, 12.2, "glass");
+poly("grey-w", west(0, ZB), west(W, ZB), west(W, nz(W)), west(5.4, nz(5.4)), west(5.4, rz(5.4)), west(0, rz(0)));
+quad("white-w", west, 0, W, 0, ZB);
+for (const w of [[10.5, 11.7, 6.8, 7.5], [8.7, 9.6, 7.6, 8.7], [7, 8, 7.6, 8.7], [10.4, 11.4, 5.1, 5.9], [8.6, 9.4, 4.7, 5.8], [6.8, 7.8, 4.7, 5.8], [8.6, 9.4, 1.6, 2.8], [6.8, 7.8, 1.6, 2.8], [2.2, 3.4, 1.5, 2.8]]) win(west, ...w, "glass");
+win(west, 3.3, 4.4, 7.5, 8.7, "blind"); win(west, 2.2, 3.4, 4.5, 5.7, "blind");
+quad("white-s", south(1.2), XS - 1.2, XR, 0, ZB); quad("grey-s", south(1.2), XS - 1.2, XR, ZB, 8);
+win(south(1.2), 6.3, 8, 4.4, 5.5, "glass"); win(south(1.2), 6.3, 8, 1, 2.3, "glass");
+quad("white-s", south(0), 0, XS, 0, ZB); quad("grey-s", south(0), 0, XS, ZB, rz(0));
+win(south(0), 2.25, 4, 4.2, 5.5, "glass"); win(south(0), 2.25, 4, 1.2, 2.5, "glass");
+// Obere Dachkante mit Sparren, Ortgang
+for (let x = 0; x <= 10.8; x += 0.95) poly("fascia2", [x, 4.6, 13.25], [x + 0.18, 4.6, 13.25], [x + 0.18, 5.3, 12.6], [x, 5.3, 12.6]);
+quad("fascia", south(4.6), RX0, RX1, 13.22, 13.5);
+poly("fascia2", [RX0, 4.6, 13.22], [RX0, 13.5, nz(13.5) - 0.28], [RX0, 13.5, nz(13.5) - 0.5], [RX0, 4.6, 12.95]);
+poly("fascia", [RX0, 4.6, 13.5], [RX0, 13.5, nz(13.5)], [RX0, 13.5, nz(13.5) - 0.3], [RX0, 4.6, 13.2]);
+// Süddach
+const E = -0.85;
+poly("tiles", roof(RX0, E), roof(RX1, E), roof(RX1, 5.4), roof(RX0, 5.4));
+poly("flash", roof(0, 5.1), roof(L, 5.1), [L, 5.4, rz(5.4) + 0.15], [0, 5.4, rz(5.4) + 0.15]);
+poly("fascia2", [RX0, E, rz(E) - 0.28], [RX0, 5.7, rz(5.7) - 0.28], [RX0, 5.7, rz(5.7) - 0.5], [RX0, E, rz(E) - 0.5]);
+poly("fascia", [RX0, E, rz(E)], [RX0, 5.7, rz(5.7)], [RX0, 5.7, rz(5.7) - 0.3], [RX0, E, rz(E) - 0.3]);
+quad("fascia", south(E), RX0, RX1, rz(E) - 0.2, rz(E));
+box("chim", 5.1, 5.9, 4, 4.6, rz(4), 12);
+for (const x of [2.2, 8.2]) poly("blind", roof(x, 1), roof(x + 0.9, 1), roof(x + 0.9, 2.2), roof(x, 2.2));
+// Solarthermie (keine PV)
+for (const x of [9.5, 6.75, 5.65, 4.55, 3.45, 0.4]) {
+  if (x !== 6.75 && x !== 5.65 && x !== 4.55) line("leg", roof(x, 2.7), [x, 2.7, rz(2.7) + 0.85]);
+  poly("collector", [x, 1.2, rz(1.2) + 0.12], [x + 1.08, 1.2, rz(1.2) + 0.12], [x + 1.08, 2.7, rz(2.7) + 0.85], [x, 2.7, rz(2.7) + 0.85]);
+}
+// PV-Module
+const rs = (x, v) => roof(x, -0.55 + v * 0.95);
+panel("roof1", () => [0, 1, 2].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
+panel("roof2", () => [3, 4, 5].forEach((i) => mod(rs, -0.1 + i * MW, 0)));
+const T = 0.3 + 5 * MH;
+panel("west", () => { for (let i = 0; i < 5; i++) mod(west, 0.15 + i * MW, T); for (const c of [0, 2]) for (let r = 0; r < 5; r++) mod(west, 0.15 + c * MW, 0.3 + r * MH); });
+panel("south", () => { for (let i = 0; i < 3; i++) mod(south(0), 0.15 + i * MW, T); for (let r = 0; r < 5; r++) mod(south(0), 0.15, 0.3 + r * MH); });
+line("pipe", [0, 0, 0], [0, 0, 7.2]);
+// Balkon
+line("post", [13.4, 0, 0], [13.4, 0, 3]);
+poly("wood-w", [XS, 0, 2.85], [XS, -1, 2.85], [XS, -1, 4.15], [XS, 0, 4.15]);
+quad("wood", south(-1), XS, 14.1, 2.85, 4.15);
+panel("balcony", () => { for (let i = 0; i < 4; i++) mod(south(-1), 6.55 + i * MW, 2.92); });
+o.push(`</g><g id="flows">`);
+const inv = (x) => [x, 0, -0.95], er = rz(E) - 0.1;
+flow("roof1", roof(2.5, -0.55), [2.5, E, er], [5.15, E, er], [5.15, 0, 7], inv(5.15));
+flow("roof2", roof(7.8, -0.55), [7.8, E, er], [5.3, E, er], [5.3, 0, 7], inv(5.3));
+flow("west", west(4.55, 0.3), west(4.55, 0.12), west(0, 0.12), [4.85, 0, 0.12], inv(4.85));
+flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
+flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
+flow("battery", [5.05, 0.2, -1.4], [5.05, 0.2, -2.2]);
+flow("grid", [5.7, 0.3, -1.3], [14, 0, -1.3], [15.2, 1, -0.3], [15.2, 1, 5]);
+flow("home", [5.7, 0.3, -0.8], [7.4, 0, -0.8], [7.4, 0, 1.2]);
+o.push(`</g><g id="labels">`);
+label("roof1", 2.3, 3.6, rz(3.6)); label("roof2", 8, 3.6, rz(3.6));
+label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 12.5, -1, 1);
+label("home", 7.9, 0, 0.7); label("battery", 8.9, 0, -2.4); label("grid", 14.2, 1, 3.2);
+o.push(`</g></svg>`);
+console.log(o.join("\n"));

@@ -62,6 +62,13 @@ Die Karte sucht im SVG nach diesen IDs (`<slot>` = `pv[].slot`, `battery`, `grid
 
 `tools/generate-house.mjs` erzeugt das Haus aus Maßen in Metern.
 
+## Zeichnung des eigenen Hauses
+
+`haus/haus.svg` nach `/config/www/` kopieren und in der Karte `house_svg: /local/haus.svg` setzen. Vorschau: `haus/vorschau.html`.
+Maße und Positionen stehen in `haus/generate.mjs`; danach `npm run haus && npm run build`.
+
+**Vor einem Wechsel auf „öffentlich“:** Der Ordner `haus/` bleibt auch nach dem Löschen in der Git-Historie. Für HACS deshalb ein neues Repo ohne diesen Ordner und ohne Historie anlegen.
+
 ## Entwicklung
 
 `npm run house` zeichnet das Haus, `npm run build` erzeugt `dist/` und `demo/`, `npm test` prüft die Logik.

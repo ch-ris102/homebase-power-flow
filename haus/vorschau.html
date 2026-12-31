@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vorschau Energiefluss</title>
+<style>
+body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#e9ecf0;color:#1c2430}
+body.dark{background:#11151a;color:#f2f4f7;--primary-text-color:#f2f4f7;--secondary-text-color:#b4bdc9}
+main{max-width:560px;margin:auto}ha-card{border-radius:14px;background:#fff}
+.b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #8a94a1;background:transparent;color:inherit}
+button[aria-pressed=true]{background:#2a5f94;border-color:#2a5f94;color:#fff}p{font-size:14px;line-height:1.45}
+</style></head><body><main><homebase-power-flow></homebase-power-flow>
+<div class="b" id="s"></div><div class="b"><button id="d" aria-pressed="false">Dunkles Design</button></div>
+<p>Testwerte, keine echten Messdaten.</p></main>
+<script type="module">
+/* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
+const VERSION = "0.1.1";
+const DEFAULT_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 35 660 583\">\n<style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}\n.glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}\n.collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}\n.chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.pipe{fill:none;stroke:#3b4147;stroke-width:3}\n:host(.dark) .trim{fill:#8d949c}:host(.dark) .white-w{fill:#686f78}:host(.dark) .white-s{fill:#7b838c}:host(.dark) .grey-w{fill:#50555d}:host(.dark) .grey-s{fill:#5f656d}\n:host(.dark) .yellow{fill:#a3984a}:host(.dark) .glass{fill:#c2a95e}:host(.dark) .blind{fill:#6d747c}:host(.dark) .tiles{fill:#2a2d32}:host(.dark) .fascia{fill:#17191c}:host(.dark) .collector{fill:#646b74;stroke:#8b929a}\n:host(.dark) .wood{fill:#4a392f}:host(.dark) .wood-w{fill:#372a23}:host(.dark) .post{stroke:#7c8387}</style>\n<defs><clipPath id=\"hpf-keller\"><polygon points=\"312.4,580 529.9,490 529.9,421.6 312.4,511.6\"/></clipPath></defs><g id=\"scene\">\n<polygon class=\"grass\" points=\"286.3,514 651.7,362.8 364.6,244 -0.8,395.2\"/>\n<polygon class=\"earth-w\" points=\"286.3,514 -0.8,395.2 -0.8,484 286.3,602.8\"/>\n<polygon class=\"earth-s\" points=\"286.3,514 651.7,362.8 651.7,451.6 286.3,602.8\"/>\n<polygon class=\"cellar-frame\" points=\"308,586.6 534.2,493 534.2,411.4 308,505\"/>\n<g clip-path=\"url(#hpf-keller)\">\n<polygon class=\"cellar-back\" points=\"312.4,580 529.9,490 529.9,421.6 312.4,511.6\"/>\n<polygon class=\"cellar-floor\" points=\"312.4,580 529.9,490 475.5,467.5 258,557.5\"/>\n<polygon class=\"cellar-east\" points=\"529.9,490 475.5,467.5 475.5,390.7 529.9,413.2\"/>\n</g>\n<g class=\"battery\">\n<polygon class=\"side-w\" points=\"395,542.2 381.9,536.8 381.9,506.8 395,512.2\"/>\n<polygon class=\"side-s\" points=\"395,542.2 432,526.9 432,496.9 395,512.2\"/>\n<polygon class=\"side-t\" points=\"395,512.2 432,496.9 418.9,491.5 381.9,506.8\"/>\n</g>\n<g class=\"inverter\">\n<polygon class=\"side-w\" points=\"397.2,497.5 390.6,494.8 390.6,473.2 397.2,475.9\"/>\n<polygon class=\"side-s\" points=\"397.2,497.5 425.5,485.8 425.5,464.2 397.2,475.9\"/>\n<polygon class=\"side-t\" points=\"397.2,475.9 425.5,464.2 418.9,461.5 390.6,473.2\"/>\n</g>\n<g class=\"pole\"><path d=\"M616.8 359.2V224.8M596.8 236.8h40M602.8 250.8h28\"/></g>\n<polygon class=\"yellow\" points=\"384.1,376.3 416.8,362.8 416.8,101.8 384.1,115.3\"/>\n<polygon class=\"yellow\" points=\"190.5,198.1 416.8,104.5 416.8,54.4 190.5,148\"/>\n<polygon class=\"trim\" points=\"217.7,175.2 265.6,155.4 265.6,128.9 217.7,148.8\"/>\n<polygon class=\"glass\" points=\"221,170.2 262.3,153.1 262.3,133.9 221,151\"/>\n<polygon class=\"trim\" points=\"285.2,147.3 309.1,137.4 309.1,110.9 285.2,120.9\"/>\n<polygon class=\"glass\" points=\"288.4,142.3 305.8,135.1 305.8,115.9 288.4,123.1\"/>\n<polygon class=\"trim\" points=\"337.4,125.7 378.7,108.6 378.7,82.1 337.4,99.3\"/>\n<polygon class=\"glass\" points=\"340.6,120.7 375.4,106.3 375.4,87.1 340.6,101.5\"/>\n<polygon class=\"grey-w\" points=\"308,357.4 31.8,243.1 31.8,175.6 190.5,143.2 190.5,195.4 308,316.6\"/>\n<polygon class=\"white-w\" points=\"308,505 31.8,390.7 31.8,243.1 308,357.4\"/>\n<polygon class=\"trim\" points=\"82.9,252.3 50.3,238.8 50.3,214.8 82.9,228.3\"/>\n<polygon class=\"glass\" points=\"79.6,247.3 53.5,236.5 53.5,219.7 79.6,230.5\"/>\n<polygon class=\"trim\" points=\"122,249.3 95.9,238.5 95.9,204.9 122,215.7\"/>\n<polygon class=\"glass\" points=\"118.8,244.3 99.2,236.2 99.2,209.8 118.8,217.9\"/>\n<polygon class=\"trim\" points=\"159,264.6 130.7,252.9 130.7,219.3 159,231\"/>\n<polygon class=\"glass\" points=\"155.8,259.6 134,250.6 134,224.2 155.8,233.2\"/>\n<polygon class=\"trim\" points=\"85.1,294 56.8,282.3 56.8,255.8 85.1,267.5\"/>\n<polygon class=\"glass\" points=\"81.8,289 60,280 60,260.8 81.8,269.8\"/>\n<polygon class=\"trim\" points=\"124.2,319.8 100.3,309.9 100.3,276.3 124.2,286.1\"/>\n<polygon class=\"glass\" points=\"121,314.8 103.5,307.6 103.5,281.2 121,288.4\"/>\n<polygon class=\"trim\" points=\"163.4,336 135.1,324.3 135.1,290.6 163.4,302.4\"/>\n<polygon class=\"glass\" points=\"160.1,331 138.4,322 138.4,295.6 160.1,304.6\"/>\n<polygon class=\"trim\" points=\"124.2,394.1 100.3,384.3 100.3,348.3 124.2,358.1\"/>\n<polygon class=\"glass\" points=\"121,389.2 103.5,382 103.5,353.2 121,360.4\"/>\n<polygon class=\"trim\" points=\"163.4,410.4 135.1,398.6 135.1,362.6 163.4,374.4\"/>\n<polygon class=\"glass\" points=\"160.1,405.4 138.4,396.4 138.4,367.6 160.1,376.6\"/>\n<polygon class=\"trim\" points=\"263.4,454.1 230.8,440.6 230.8,402.3 263.4,415.8\"/>\n<polygon class=\"glass\" points=\"260.1,449.2 234.1,438.4 234.1,407.2 260.1,418\"/>\n<polygon class=\"trim\" points=\"239.5,300.3 209,287.7 209,251.7 239.5,264.3\"/>\n<polygon class=\"blind\" points=\"236.2,295.3 212.3,285.4 212.3,256.6 236.2,266.5\"/>\n<polygon class=\"trim\" points=\"263.4,382.1 230.8,368.7 230.8,332.6 263.4,346.1\"/>\n<polygon class=\"blind\" points=\"260.1,377.2 234.1,366.4 234.1,337.6 260.1,348.4\"/>\n<polygon class=\"white-s\" points=\"381.9,452.8 475.5,414.1 475.5,266.5 381.9,305.2\"/>\n<polygon class=\"grey-s\" points=\"381.9,305.2 475.5,266.5 475.5,222.1 381.9,260.8\"/>\n<polygon class=\"trim\" points=\"415.7,336.9 459.2,318.9 459.2,285.3 415.7,303.3\"/>\n<polygon class=\"glass\" points=\"418.9,331.9 455.9,316.6 455.9,290.2 418.9,305.5\"/>\n<polygon class=\"trim\" points=\"415.7,418.4 459.2,400.5 459.2,362.1 415.7,380.1\"/>\n<polygon class=\"glass\" points=\"418.9,413.5 455.9,398.2 455.9,367 418.9,382.3\"/>\n<polygon class=\"white-s\" points=\"308,505 434.1,452.8 434.1,305.2 308,357.4\"/>\n<polygon class=\"grey-s\" points=\"308,357.4 434.1,305.2 434.1,264.4 308,316.6\"/>\n<polygon class=\"trim\" points=\"353.7,388.9 398.3,370.5 398.3,332 353.7,350.5\"/>\n<polygon class=\"glass\" points=\"356.9,383.9 395,368.2 395,337 356.9,352.8\"/>\n<polygon class=\"trim\" points=\"353.7,460.9 398.3,442.4 398.3,404.1 353.7,422.5\"/>\n<polygon class=\"glass\" points=\"356.9,455.9 395,440.2 395,409 356.9,424.8\"/>\n<polygon class=\"fascia2\" points=\"207.9,145.6 211.9,144 196.6,153.3 192.7,154.9\"/>\n<polygon class=\"fascia2\" points=\"228.6,137.1 232.5,135.4 217.3,144.7 213.4,146.4\"/>\n<polygon class=\"fascia2\" points=\"249.3,128.5 253.2,126.9 238,136.2 234.1,137.8\"/>\n<polygon class=\"fascia2\" points=\"269.9,120 273.9,118.3 258.6,127.6 254.7,129.3\"/>\n<polygon class=\"fascia2\" points=\"290.6,111.4 294.5,109.8 279.3,119.1 275.4,120.7\"/>\n<polygon class=\"fascia2\" points=\"311.3,102.9 315.2,101.2 300,110.5 296,112.1\"/>\n<polygon class=\"fascia2\" points=\"331.9,94.3 335.8,92.7 320.6,102 316.7,103.6\"/>\n<polygon class=\"fascia2\" points=\"352.6,85.8 356.5,84.1 341.3,93.4 337.4,95.1\"/>\n<polygon class=\"fascia2\" points=\"373.3,77.2 377.2,75.6 361.9,84.9 358,86.5\"/>\n<polygon class=\"fascia2\" points=\"393.9,68.6 397.8,67 382.6,76.3 378.7,77.9\"/>\n<polygon class=\"fascia2\" points=\"414.6,60.1 418.5,58.5 403.3,67.8 399.4,69.4\"/>\n<polygon class=\"fascia2\" points=\"435.2,51.6 439.2,49.9 423.9,59.2 420,60.9\"/>\n<polygon class=\"fascia\" points=\"194.9,151.7 449.4,46.4 449.4,39.7 194.9,145\"/>\n<polygon class=\"fascia2\" points=\"194.9,151.7 1.3,191.2 1.3,196.5 194.9,158.2\"/>\n<polygon class=\"fascia\" points=\"194.9,145 1.3,184.5 1.3,191.7 194.9,152.2\"/>\n<polygon class=\"tiles\" points=\"313.4,341.1 567.9,235.8 432,95.5 177.5,200.8\"/>\n<polygon class=\"flash\" points=\"197.1,202.2 423.3,108.6 416.8,98.2 190.5,191.8\"/>\n<polygon class=\"fascia2\" points=\"313.4,347.8 171,200.8 171,206.1 313.4,353.1\"/>\n<polygon class=\"fascia\" points=\"313.4,341.1 171,194.1 171,201.3 313.4,348.3\"/>\n<polygon class=\"fascia\" points=\"313.4,345.9 567.9,240.6 567.9,235.8 313.4,341.1\"/>\n<g class=\"chim\">\n<polygon class=\"side-w\" points=\"331.9,180.9 318.9,175.5 318.9,129.7 331.9,135.1\"/>\n<polygon class=\"side-s\" points=\"331.9,180.9 349.3,173.7 349.3,127.9 331.9,135.1\"/>\n<polygon class=\"side-t\" points=\"331.9,135.1 349.3,127.9 336.3,122.5 318.9,129.7\"/>\n</g>\n<polygon class=\"blind\" points=\"334.1,274.4 353.7,266.3 327.6,239.3 308,247.4\"/>\n<polygon class=\"blind\" points=\"464.6,220.4 484.2,212.3 458.1,185.3 438.5,193.4\"/>\n<polyline class=\"leg\" points=\"455.9,170.5 455.9,150.1\"/>\n<polygon class=\"collector\" points=\"488.5,201.3 512,191.6 479.4,140.4 455.9,150.1\"/>\n<polygon class=\"collector\" points=\"428.7,226 452.2,216.3 419.6,165.1 396.1,174.9\"/>\n<polygon class=\"collector\" points=\"404.8,235.9 428.3,226.2 395.7,175 372.2,184.8\"/>\n<polygon class=\"collector\" points=\"380.9,245.8 404.4,236.1 371.7,184.9 348.2,194.7\"/>\n<polyline class=\"leg\" points=\"324.3,225 324.3,204.6\"/>\n<polygon class=\"collector\" points=\"356.9,255.7 380.4,246 347.8,194.8 324.3,204.6\"/>\n<polyline class=\"leg\" points=\"258,252.4 258,232\"/>\n<polygon class=\"collector\" points=\"290.6,283.2 314.1,273.5 281.5,222.3 258,232\"/>\n<g id=\"panel-roof1\" class=\"panel\">\n<polygon class=\"module\" points=\"317.8,328.9 354.8,313.6 332.7,290.8 295.7,306.1\"/>\n<polygon class=\"module\" points=\"356.1,313.1 393.1,297.8 371,275 334,290.3\"/>\n<polygon class=\"module\" points=\"394.4,297.3 431.4,282 409.2,259.1 372.3,274.4\"/>\n</g>\n<g id=\"panel-roof2\" class=\"panel\">\n<polygon class=\"module\" points=\"432.7,281.4 469.6,266.1 447.5,243.3 410.6,258.6\"/>\n<polygon class=\"module\" points=\"470.9,265.6 507.9,250.3 485.8,227.5 448.8,242.8\"/>\n<polygon class=\"module\" points=\"509.2,249.7 546.2,234.4 524.1,211.6 487.1,226.9\"/>\n</g>\n<g id=\"panel-west\" class=\"panel\">\n<polygon class=\"module\" points=\"304.1,359.9 267.1,344.6 267.1,318.9 304.1,334.2\"/>\n<polygon class=\"module\" points=\"265.8,344 228.8,328.7 228.8,303 265.8,318.3\"/>\n<polygon class=\"module\" points=\"227.5,328.2 190.6,312.9 190.6,287.2 227.5,302.5\"/>\n<polygon class=\"module\" points=\"189.2,312.3 152.3,297 152.3,271.4 189.2,286.7\"/>\n<polygon class=\"module\" points=\"151,296.5 114,281.2 114,255.5 151,270.8\"/>\n<polygon class=\"module\" points=\"304.1,495.5 267.1,480.2 267.1,454.5 304.1,469.8\"/>\n<polygon class=\"module\" points=\"304.1,468.3 267.1,453 267.1,427.4 304.1,442.7\"/>\n<polygon class=\"module\" points=\"304.1,441.2 267.1,425.9 267.1,400.2 304.1,415.5\"/>\n<polygon class=\"module\" points=\"304.1,414.1 267.1,398.8 267.1,373.1 304.1,388.4\"/>\n<polygon class=\"module\" points=\"304.1,387 267.1,371.7 267.1,346 304.1,361.3\"/>\n<polygon class=\"module\" points=\"227.5,463.8 190.6,448.5 190.6,422.8 227.5,438.1\"/>\n<polygon class=\"module\" points=\"227.5,436.7 190.6,421.4 190.6,395.7 227.5,411\"/>\n<polygon class=\"module\" points=\"227.5,409.5 190.6,394.2 190.6,368.6 227.5,383.9\"/>\n<polygon class=\"module\" points=\"227.5,382.4 190.6,367.1 190.6,341.4 227.5,356.7\"/>\n<polygon class=\"module\" points=\"227.5,355.3 190.6,340 190.6,314.3 227.5,329.6\"/>\n</g>\n<g id=\"panel-south\" class=\"panel\">\n<polygon class=\"module\" points=\"311.9,359.9 348.9,344.6 348.9,318.9 311.9,334.2\"/>\n<polygon class=\"module\" points=\"350.2,344 387.2,328.7 387.2,303 350.2,318.3\"/>\n<polygon class=\"module\" points=\"388.5,328.2 425.4,312.9 425.4,287.2 388.5,302.5\"/>\n<polygon class=\"module\" points=\"311.9,495.5 348.9,480.2 348.9,454.5 311.9,469.8\"/>\n<polygon class=\"module\" points=\"311.9,468.3 348.9,453 348.9,427.4 311.9,442.7\"/>\n<polygon class=\"module\" points=\"311.9,441.2 348.9,425.9 348.9,400.2 311.9,415.5\"/>\n<polygon class=\"module\" points=\"311.9,414.1 348.9,398.8 348.9,373.1 311.9,388.4\"/>\n<polygon class=\"module\" points=\"311.9,387 348.9,371.7 348.9,346 311.9,361.3\"/>\n</g>\n<polyline class=\"pipe\" points=\"308,505 308,332.2\"/>\n<polyline class=\"post\" points=\"599.5,384.4 599.5,312.4\"/>\n<polygon class=\"wood-w\" points=\"434.1,384.4 455.9,393.4 455.9,362.2 434.1,353.2\"/>\n<polygon class=\"wood\" points=\"455.9,393.4 636.4,318.7 636.4,287.5 455.9,362.2\"/>\n<g id=\"panel-balcony\" class=\"panel\">\n<polygon class=\"module\" points=\"472.9,384 509.8,368.7 509.8,343 472.9,358.3\"/>\n<polygon class=\"module\" points=\"511.1,368.1 548.1,352.8 548.1,327.2 511.1,342.5\"/>\n<polygon class=\"module\" points=\"549.4,352.3 586.4,337 586.4,311.3 549.4,326.6\"/>\n<polygon class=\"module\" points=\"587.7,336.5 624.7,321.2 624.7,295.5 587.7,310.8\"/>\n</g>\n</g><g id=\"flows\">\n<path id=\"flow-roof1\" class=\"flow\" d=\"M374.3 306.4 L380.9 315.6 L438.5 291.7 L420 290.6 L420 481.4\"/>\n<path id=\"flow-roof2\" class=\"flow\" d=\"M489.6 258.7 L496.1 267.9 L441.8 290.4 L423.3 289.3 L423.3 480.1\"/>\n<path id=\"flow-west\" class=\"flow\" d=\"M209 456.9 L209 461.2 L308 502.1 L413.5 458.5 L413.5 484.1\"/>\n<path id=\"flow-south\" class=\"flow\" d=\"M350.4 407.1 L416.8 379.6 L416.8 482.8\"/>\n<path id=\"flow-balcony\" class=\"flow\" d=\"M472.2 384.3 L426.5 393.6 L426.5 478.8\"/>\n<path id=\"flow-battery\" class=\"flow\" d=\"M413.5 491.4 L413.5 510.6\"/>\n<path id=\"flow-grid\" class=\"flow\" d=\"M425.5 482.2 L612.5 410.2 L616.8 366.4 L616.8 239.2\"/>\n<path id=\"flow-home\" class=\"flow\" d=\"M425.5 470.2 L469 457.6 L469 409.6\"/>\n</g><g id=\"labels\">\n<circle id=\"label-roof1\" class=\"anchor\" cx=\"279.7\" cy=\"215.1\" r=\"1\"/>\n<circle id=\"label-roof2\" class=\"anchor\" cx=\"403.7\" cy=\"163.8\" r=\"1\"/>\n<circle id=\"label-west\" class=\"anchor\" cx=\"129.7\" cy=\"349.6\" r=\"1\"/>\n<circle id=\"label-south\" class=\"anchor\" cx=\"375.4\" cy=\"445.9\" r=\"1\"/>\n<circle id=\"label-balcony\" class=\"anchor\" cx=\"601.6\" cy=\"377.5\" r=\"1\"/>\n<circle id=\"label-home\" class=\"anchor\" cx=\"479.8\" cy=\"417.1\" r=\"1\"/>\n<circle id=\"label-battery\" class=\"anchor\" cx=\"501.6\" cy=\"482.5\" r=\"1\"/>\n<circle id=\"label-grid\" class=\"anchor\" cx=\"595.1\" cy=\"291.4\" r=\"1\"/>\n</g></svg>\n";
+const NS = "http://www.w3.org/2000/svg";
+
+const CSS = `
+:host{--hpf-pv:#f2b632;--hpf-good:#35b37a;--hpf-warn:#ee8434;--hpf-home:#4a9fe0;
+ --hpf-panel-off:#1b2c4d;--hpf-panel-on:#58b4f5;
+ --wall-w:#c9cdd3;--wall-s:#e6e8eb;--roof:#717a86;--roof-edge:#565e69;--window:#8fa9bf;
+ --grass:#a9c19a;--earth-w:#7b6a5a;--earth-s:#8f7d6b;--cellar:#cfd3d8;--cellar-floor:#b4b9c0;--cellar-east:#bcc1c8;--frame:#9ba1a9;--pole:#6b7280;--rail:#aeb4bc;
+ --pill:rgba(255,255,255,.93);--pill-text:#1c2430;--pill-sub:#4d5866}
+:host(.dark){--wall-w:#4a525d;--wall-s:#5d6671;--roof:#363d47;--roof-edge:#282e36;--window:#8a7f5c;
+ --grass:#3d5140;--earth-w:#3a322b;--earth-s:#483e35;--cellar:#525a65;--cellar-floor:#3f464f;--cellar-east:#464d57;--frame:#6b737e;--pole:#8d95a1;--rail:#727b87;
+ --pill:rgba(20,25,32,.9);--pill-text:#f2f4f7;--pill-sub:#b4bdc9}
+ha-card{display:block;overflow:hidden;padding:14px 10px 8px;box-sizing:border-box}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;gap:12px}
+.title{font-size:1rem;color:var(--secondary-text-color,#5b6572)}
+.total{font-size:1.9rem;line-height:1.1;font-weight:600;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
+.today{margin-top:4px;font-size:1.1rem;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
+.sub{font-size:.85rem;color:var(--secondary-text-color,#5b6572);text-align:right}
+.err{padding:8px 6px;color:var(--error-color,#c62828);font-size:.85rem}
+svg{display:block;width:100%;height:auto}
+.grass{fill:var(--grass)}.earth-w{fill:var(--earth-w)}.earth-s{fill:var(--earth-s)}
+.cellar-frame{fill:var(--frame)}.cellar-back{fill:var(--cellar)}.cellar-floor{fill:var(--cellar-floor)}.cellar-east{fill:var(--cellar-east)}
+.wall-w{fill:var(--wall-w)}.wall-s{fill:var(--wall-s)}.roof{fill:var(--roof)}.roof-edge{fill:var(--roof-edge)}.window{fill:var(--window)}
+.slab{fill:var(--frame)}.rail{fill:var(--rail)}
+.battery .side-s{fill:#3c4652}.battery .side-w{fill:#2a323c}.battery .side-t{fill:#566270}
+.inverter .side-s{fill:#f4f5f7}.inverter .side-w{fill:#c5cad1}.inverter .side-t{fill:#fff}
+.pole path{fill:none;stroke:var(--pole);stroke-width:4;stroke-linecap:round}
+.panel{--lvl:0}
+.module{fill:color-mix(in oklab,var(--hpf-panel-on) calc(var(--lvl)*100%),var(--hpf-panel-off));stroke:rgba(255,255,255,.28);stroke-width:.8;transition:fill 1s}
+.anchor{fill:none}
+.flow{fill:none;stroke:none}
+.line,.halo,.core{fill:none;stroke:var(--c);stroke-linejoin:round;stroke-linecap:round;transition:opacity .8s,stroke .4s}
+.line{stroke-width:2;opacity:.12}.halo{stroke-width:9;opacity:0}.core{stroke-width:3;opacity:0}
+.on .line{opacity:.5}.on .halo{opacity:calc(.12 + .2*var(--i))}.on .core{opacity:calc(.6 + .4*var(--i))}
+.still .halo,.still .core{opacity:0}.still.on .line{opacity:.9}
+.pill{cursor:pointer;outline:none}
+.pill rect{fill:var(--pill);stroke:var(--c,transparent);stroke-width:1.6}
+.pill:focus-visible rect{stroke-width:4}
+.pill text{text-anchor:middle;font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif)}
+.pill .n{font-size:17px;fill:var(--pill-sub)}
+.pill .v{font-size:21px;font-weight:600;fill:var(--pill-text);font-variant-numeric:tabular-nums}
+`;
+
+const BAD = new Set(["unavailable", "unknown", "none", ""]);
+
+/** Leistung in Watt oder null. Rechnet kW/MW anhand der Einheit um. */
+export function readPower(hass, id) {
+  const st = id && hass?.states?.[id];
+  if (!st || st.state == null || BAD.has(String(st.state).toLowerCase())) return null;
+  const n = Number(st.state);
+  if (!Number.isFinite(n)) return null;
+  const u = st.attributes?.unit_of_measurement;
+  return u === "kW" ? n * 1000 : u === "MW" ? n * 1e6 : n;
+}
+const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+
+/** Summe; complete=false, sobald ein Wert fehlt. value=null, wenn alle fehlen. */
+export function sum(values) {
+  const ok = values.filter((v) => v !== null);
+  return { value: ok.length ? ok.reduce((a, b) => a + b, 0) : null, complete: ok.length === values.length };
+}
+/** Vorzeichenbehaftete Leistung: positiv = Laden bzw. Einspeisung. */
+export function signed(hass, cfg, plus, minus) {
+  if (!cfg) return null;
+  if (cfg[plus] || cfg[minus]) {
+    const a = cfg[plus] ? readPower(hass, cfg[plus]) : 0;
+    const b = cfg[minus] ? readPower(hass, cfg[minus]) : 0;
+    return a === null || b === null ? null : Math.abs(a) - Math.abs(b);
+  }
+  const v = readPower(hass, cfg.power);
+  return v === null ? null : cfg.positive === minus ? -v : v;
+}
+
+export function validate(c) {
+  if (!c || typeof c !== "object") throw new Error("Konfiguration fehlt");
+  if (!Array.isArray(c.pv) || !c.pv.length) throw new Error("„pv“ muss eine Liste mit mindestens einer Teilanlage sein");
+  c.pv.forEach((s, i) => { if (!s?.slot || !s?.entity) throw new Error(`pv[${i}]: „slot“ und „entity“ sind Pflicht`); });
+  for (const [k, plus, minus] of [["battery", "charge", "discharge"], ["grid", "export", "import"]]) {
+    const b = c[k];
+    if (!b) continue;
+    if (!b.power && !b[plus] && !b[minus]) throw new Error(`${k}: „power“ oder „${plus}“/„${minus}“ angeben`);
+    if (b.power && ![plus, minus].includes(b.positive)) throw new Error(`${k}: „positive“ muss „${plus}“ oder „${minus}“ sein`);
+  }
+}
+
+const Base = globalThis.HTMLElement ?? class {};
+class HomebasePowerFlow extends Base {
+  static getStubConfig() {
+    return { pv: [{ slot: "roof1", name: "Dach 1", entity: "sensor.pv1_power" }] };
+  }
+  setConfig(config) {
+    validate(config);
+    this._cfg = { threshold: 20, title: "PV gesamt", ...config };
+    this._built = false;
+    this._last = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._load();
+  }
+  set hass(h) {
+    this._hass = h;
+    this._update();
+  }
+  getCardSize() { return 8; }
+  getGridOptions() { return { columns: 12, min_columns: 6 }; }
+  connectedCallback() {
+    this._mq ??= matchMedia("(prefers-reduced-motion: reduce)");
+    this._mqCb ??= () => { this._last = null; this._update(); };
+    this._mq.addEventListener("change", this._mqCb);
+    this._last = null;
+    this._update();
+  }
+  disconnectedCallback() { this._mq?.removeEventListener("change", this._mqCb); }
+
+  async _load() {
+    const cfg = this._cfg;
+    let text = DEFAULT_SVG, error = "";
+    if (cfg.house_svg) {
+      try {
+        const r = await fetch(cfg.house_svg);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        text = await r.text();
+      } catch (e) { error = `Hauszeichnung ${cfg.house_svg} nicht ladbar (${e.message}), Beispielhaus wird gezeigt.`; }
+    }
+    if (cfg !== this._cfg) return;
+    let svg = this._parse(text);
+    if (!svg) { error = "Hauszeichnung ist kein gültiges SVG, Beispielhaus wird gezeigt."; svg = this._parse(DEFAULT_SVG); }
+    this._build(svg, error);
+  }
+  _parse(text) {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    const svg = doc.documentElement;
+    if (doc.querySelector("parsererror") || svg.localName !== "svg") return null;
+    svg.querySelectorAll("script,foreignObject").forEach((e) => e.remove());
+    for (const el of [svg, ...svg.querySelectorAll("*")])
+      for (const a of [...el.attributes])
+        if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+    return document.importNode(svg, true);
+  }
+  _build(svg, error) {
+    const root = this.shadowRoot;
+    root.innerHTML = `<style>${CSS}</style><ha-card><header><div><div class="title"></div><div class="total">–</div><div class="today" hidden></div></div><div class="sub"></div></header><div class="err" hidden></div></ha-card>`;
+    root.querySelector(".title").textContent = this._cfg.title;
+    const err = root.querySelector(".err");
+    this._flows = {}; this._pills = {}; this._panels = {};
+    const c = this._cfg, missing = [];
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Energiefluss im Haus");
+    root.querySelector("ha-card").append(svg);
+    const add = (slot, color, entity, name) => {
+      const path = svg.querySelector(`#flow-${CSS_escape(slot)}`), anchor = svg.querySelector(`#label-${CSS_escape(slot)}`);
+      if (path) this._flows[slot] = this._makeFlow(path, color);
+      if (anchor) this._pills[slot] = this._makePill(anchor, name, entity);
+      else missing.push(`label-${slot}`);
+    };
+    for (const s of c.pv) {
+      add(s.slot, "var(--hpf-pv)", s.entity, s.name ?? s.slot);
+      this._panels[s.slot] = svg.querySelector(`#panel-${CSS_escape(s.slot)}`);
+    }
+    if (c.battery) add("battery", "var(--hpf-good)", c.battery.power ?? c.battery.charge ?? c.battery.discharge, "Speicher");
+    if (c.grid) add("grid", "var(--hpf-good)", c.grid.power ?? c.grid.export ?? c.grid.import, "Netz");
+    if (c.home) add("home", "var(--hpf-home)", list(c.home.entity)[0], c.home.name ?? "Haus");
+    if (missing.length) error = `${error} In der Hauszeichnung fehlt: ${missing.join(", ")}`.trim();
+    err.hidden = !error;
+    err.textContent = error;
+    this._built = true;
+    this._last = null;
+    this._update();
+  }
+  _makeFlow(path, color) {
+    const g = document.createElementNS(NS, "g");
+    g.style.setProperty("--c", color);
+    for (const cls of ["line", "halo", "core"]) {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", path.getAttribute("d"));
+      p.setAttribute("class", cls);
+      if (cls !== "line") p.style.strokeDasharray = cls === "halo" ? "20 90" : "14 96";
+      g.append(p);
+    }
+    path.after(g);
+    return { g, dir: 0, anims: null };
+  }
+  _makePill(anchor, name, entity) {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "pill");
+    g.setAttribute("transform", `translate(${anchor.getAttribute("cx")} ${anchor.getAttribute("cy")})`);
+    g.setAttribute("role", "button");
+    g.setAttribute("tabindex", "0");
+    g.innerHTML = `<rect x="-46" y="-25" width="92" height="50" rx="9"/><text class="n" y="-6"></text><text class="v" y="16"></text>`;
+    const open = () => entity && this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: entity } }));
+    g.addEventListener("click", open);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    anchor.after(g);
+    return { g, name, rect: g.querySelector("rect"), n: g.querySelector(".n"), v: g.querySelector(".v") };
+  }
+  _setPill(slot, name, value, color) {
+    const p = this._pills[slot];
+    if (!p) return;
+    p.n.textContent = name;
+    p.v.textContent = value;
+    p.g.setAttribute("aria-label", `${name}: ${value}`);
+    p.g.style.setProperty("--c", color ?? "transparent");
+    const w = Math.max(84, name.length * 8.8 + 18, value.length * 11.6 + 18);
+    p.rect.setAttribute("width", w);
+    p.rect.setAttribute("x", -w / 2);
+  }
+  _setFlow(slot, watt, color) {
+    const f = this._flows[slot];
+    if (!f) return;
+    const on = watt !== null && Math.abs(watt) >= this._cfg.threshold;
+    const i = on ? Math.min(1, Math.abs(watt) / 5000) : 0;
+    const still = this._mq?.matches ?? false;
+    f.g.setAttribute("class", `${on ? "on" : ""} ${still ? "still" : ""}`);
+    f.g.style.setProperty("--i", i.toFixed(2));
+    if (color) f.g.style.setProperty("--c", color);
+    if (!on || still) { f.anims?.forEach((a) => a.cancel()); f.anims = null; f.dir = 0; return; }
+    const dir = Math.sign(watt);
+    if (!f.anims) {
+      f.anims = [...f.g.querySelectorAll(".halo,.core")].map((p, k) =>
+        p.animate([{ strokeDashoffset: k ? -3 : 0 }, { strokeDashoffset: (k ? -3 : 0) - 110 }], { duration: 3200, iterations: Infinity }));
+    }
+    if (dir !== f.dir) f.anims.forEach((a) => a.effect.updateTiming({ direction: dir > 0 ? "normal" : "reverse" }));
+    f.dir = dir;
+    f.anims.forEach((a) => a.updatePlaybackRate(0.8 + 1.2 * i));
+  }
+  _fmt(w) {
+    if (w === null) return "–";
+    const a = Math.abs(w), loc = this._hass?.locale?.language ?? "de-AT";
+    return a < 1000 ? `${Math.round(a)} W` : `${(a / 1000).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: a < 9950 ? 2 : 1 })} kW`;
+  }
+  _update() {
+    if (!this._built || !this._hass || !this.isConnected) return;
+    const h = this._hass, c = this._cfg, t = c.threshold;
+    this.classList.toggle("dark", !!h.themes?.darkMode);
+    const ids = [...c.pv.map((s) => s.entity), ...Object.values(c.battery ?? {}), ...Object.values(c.grid ?? {}), ...list(c.home?.entity), ...list(c.energy_today)];
+    const key = ids.map((i) => h.states[i]?.state).join("|") + (h.locale?.language ?? "");
+    if (key === this._last) return;
+    this._last = key;
+
+    const pv = c.pv.map((s) => readPower(h, s.entity));
+    c.pv.forEach((s, i) => {
+      const w = pv[i];
+      this._setPill(s.slot, s.name ?? s.slot, this._fmt(w === null ? null : Math.max(0, w)), "var(--hpf-pv)");
+      this._setFlow(s.slot, w === null ? null : Math.max(0, w));
+      this._panels[s.slot]?.style.setProperty("--lvl", Math.min(1, Math.max(0, w ?? 0) / (s.max ?? 2000)).toFixed(2));
+    });
+    const total = sum(pv.map((w) => (w === null ? null : Math.max(0, w))));
+    const root = this.shadowRoot;
+    root.querySelector(".total").textContent = this._fmt(total.value);
+    root.querySelector(".sub").textContent = total.complete ? "" : "unvollständig";
+    if (c.energy_today) {
+      const e = sum(list(c.energy_today).map((id) => {
+        const v = readPower(h, id), u = h.states[id]?.attributes?.unit_of_measurement;
+        return v === null ? null : u === "Wh" ? v / 1000 : u === "MWh" ? v * 1000 : v;
+      }));
+      const today = root.querySelector(".today");
+      today.hidden = false;
+      today.textContent = `Heute ${e.value === null ? "–" : e.value.toLocaleString(h.locale?.language ?? "de-AT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh${e.complete ? "" : " (unvollständig)"}`;
+    }
+
+    const two = (slot, cfg, plus, minus, namePlus, nameMinus, idle, extra) => {
+      const w = signed(h, cfg, plus, minus);
+      const active = w !== null && Math.abs(w) >= t;
+      const col = active ? (w > 0 ? "var(--hpf-good)" : "var(--hpf-warn)") : undefined;
+      this._setPill(slot, `${active ? (w > 0 ? namePlus : nameMinus) : idle}${extra}`, w !== null && !active ? "Standby" : this._fmt(w), col);
+      this._setFlow(slot, w, col);
+    };
+    if (c.battery) {
+      const soc = c.battery.soc ? readPower(h, c.battery.soc) : null;
+      two("battery", c.battery, "charge", "discharge", "Laden", "Entladen", "Speicher", soc === null ? "" : ` · ${Math.round(soc)} %`);
+    }
+    if (c.grid) two("grid", c.grid, "export", "import", "Einspeisung", "Netzbezug", "Netz", "");
+    if (c.home) {
+      const w = sum(list(c.home.entity).map((id) => readPower(h, id)));
+      const v = w.complete ? w.value : null;
+      this._setPill("home", c.home.name ?? "Haus", this._fmt(v), "var(--hpf-home)");
+      this._setFlow("home", v === null ? null : Math.abs(v));
+    }
+  }
+}
+const CSS_escape = (s) => globalThis.CSS.escape(String(s));
+
+if (globalThis.customElements && !customElements.get("homebase-power-flow")) {
+  customElements.define("homebase-power-flow", HomebasePowerFlow);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: "homebase-power-flow", name: "Homebase Power Flow", description: "Haus mit PV-Teilanlagen, Speicher, Netz und Verbrauch" });
+  console.info(`homebase-power-flow ${VERSION}`);
+}
+
+const S={
+ "Mittag":[2100,1950,820,640,390,2600,58,2400,900,14.2],
+ "Nachmittag, Speicher voll":[1700,1500,420,1650,310,0,100,4000,1580,27.6],
+ "Abend":[0,0,0,0,0,-1240,46,-6,1234,31.8],
+ "Netzbezug":[0,0,0,0,0,0,10,-1870,1870,0],
+ "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4]};
+const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today"];
+const card=document.querySelector("homebase-power-flow");
+card.setConfig({pv:[["roof1","Dach 1"],["roof2","Dach 2"],["south","Südseite"],["west","Westseite"],["balcony","Balkon"]].map(([slot,name])=>({slot,name,entity:"sensor."+slot})),
+ battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:"sensor.home"},energy_today:"sensor.today"});
+let cur="Mittag",dark=matchMedia("(prefers-color-scheme: dark)").matches;
+function go(){document.body.classList.toggle("dark",dark);d.setAttribute("aria-pressed",dark);
+ card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"?"kWh":"W"}}]))};
+ document.querySelectorAll("#s button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cur));
+ const bg=dark?"#1b2129":"#fff";const hc=card.shadowRoot.querySelector("ha-card");if(hc){hc.style.background=bg;hc.style.borderRadius="14px"}}
+for(const n in S){const b=document.createElement("button");b.textContent=n;b.onclick=()=>{cur=n;go()};s.append(b)}
+d.onclick=()=>{dark=!dark;go()};setTimeout(go,0);go();
+</script></body></html>
