@@ -16,7 +16,7 @@ Eine früher von Hand angelegte Ressource `/local/homebase-power-flow.js` vorher
 
 ## Installation von Hand
 
-`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.5.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
+`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.5.1` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
 
 ## Konfiguration
 

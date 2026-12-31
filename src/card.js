@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 

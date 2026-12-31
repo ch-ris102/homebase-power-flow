@@ -32,7 +32,11 @@ const nz = (y) => ZF - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
 o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
-<style>.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
+<style>.ew-1,.ew-2,.ew-3{stop-color:#a08c78}.es-1,.es-2,.es-3{stop-color:#b5a18c}.ew-3,.es-3{stop-opacity:0}
+.humus-w{fill:#6b5846}.humus-s{fill:#7d6853}.stone{fill:#d3c7b8;opacity:.75}
+:host(.dark) .ew-1,:host(.dark) .ew-2,:host(.dark) .ew-3{stop-color:#5f5245}:host(.dark) .es-1,:host(.dark) .es-2,:host(.dark) .es-3{stop-color:#6f6052}
+:host(.dark) .humus-w{fill:#40352b}:host(.dark) .humus-s{fill:#4c4034}:host(.dark) .stone{fill:#8f8273}
+.trim{fill:#f7f8f9}.white-w{fill:#dfe1e4}.white-s{fill:#f1f2f4}.grey-w{fill:#b1aeb3}.grey-s{fill:#c3c0c4}.yellow{fill:#e6d968}
 .glass{fill:#4a5561}.blind{fill:#a9b0b7}.tiles{fill:#3f4247}.fascia{fill:#2b3035}.fascia2{fill:#aeb3b5}.flash{fill:#77827f}
 .collector{fill:#a7adb5;stroke:#e3e6e9;stroke-width:1.4}.leg{fill:none;stroke:#23272b;stroke-width:1.6}.deck{fill:#b9aa98}.wood{fill:#5b463b}.wood-w{fill:#45352d}.post{fill:none;stroke:#b9bec0;stroke-width:4.5}
 .chim .side-w{fill:#8b9693}.chim .side-s{fill:#a9b3b0}.chim .side-t{fill:#6d7775}.netz circle{fill:#f4f5f7;stroke:#4d5866;stroke-width:2}.netz path{fill:#2b3542}.pipe{fill:none;stroke:#3b4147;stroke-width:3}
@@ -57,8 +61,21 @@ const X0 = -1, X1 = 14.6, Y1 = 13.2, ZE = -3.7;
 const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
 o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
 poly("grass", [X0, 0, 0], [X1, 0, 0], [X1, Y1, 0], [X0, Y1, 0]);
-poly("earth-w", [X0, 0, 0], [X0, Y1, 0], [X0, Y1, ZE], [X0, 0, ZE]);
-poly("earth-s", [X0, 0, 0], [X1, 0, 0], [X1, 0, ZE], [X0, 0, ZE]);
+// Erdreich: läuft nach unten weich aus. Verlauf senkrecht zur (schrägen) Oberkante der Schnittfläche.
+function soil(id, a, b, face) {
+  const [ax, ay] = p(...a), [bx, by] = p(...b), len = Math.hypot(bx - ax, by - ay);
+  const sgn = bx > ax ? 1 : -1, nx = (-(by - ay) / len) * sgn, ny = ((bx - ax) / len) * sgn;
+  const d = (p(0, 0, ZE)[1] - p(0, 0, 0)[1]) * ny;
+  o.push(`<defs><linearGradient id="hpf-${id}" gradientUnits="userSpaceOnUse" x1="${f(ax)}" y1="${f(ay)}" x2="${f(ax + nx * d)}" y2="${f(ay + ny * d)}">` +
+    `<stop offset="0" class="${id}-1"/><stop offset=".45" class="${id}-2"/><stop offset="1" class="${id}-3"/></linearGradient></defs>`);
+  o.push(`<polygon fill="url(#hpf-${id})" points="${pts([a, b, [b[0], b[1], ZE], [a[0], a[1], ZE]])}"/>`);
+  poly(`humus-${face}`, a, b, [b[0], b[1], -0.32], [a[0], a[1], -0.32]);
+}
+soil("ew", [X0, Y1, 0], [X0, 0, 0], "w");
+soil("es", [X0, 0, 0], [X1, 0, 0], "s");
+const stone = (x, y, z, rx, ry) => { const [a, b] = p(x, y, z); o.push(`<ellipse class="stone" cx="${f(a)}" cy="${f(b)}" rx="${rx}" ry="${ry}"/>`); };
+for (const q of [[10.6, -1.7, 5, 3], [10.1, -2, 3, 2], [4.6, -1.5, 4, 2.6], [2.6, -2.1, 5.5, 3.4], [1.9, -1.75, 3, 2], [3.4, -0.6, 3, 1.8]]) stone(X0, ...q);
+for (const q of [[11.3, -0.8, 4, 2.6], [12.1, -1.6, 5.5, 3.4], [12.8, -1.4, 3, 2], [13.7, -0.75, 3.5, 2.2], [11.2, -2.1, 3, 2]]) stone(q[0], 0, ...q.slice(1));
 quad("cellar-frame", south(0), 0, L, KB - 0.2, 0);
 o.push(`<g clip-path="url(#hpf-keller)">`);
 poly("cellar-back", ...cell);
