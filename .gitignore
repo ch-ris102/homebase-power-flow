@@ -1,0 +1,10 @@
+node_modules/
+# Private Vorlagen nie einchecken (Drohnenfotos enthalten GPS-Daten)
+private/
+*.jpg
+*.jpeg
+*.JPG
+*.dng
+*.DNG
+*.mp4
+*.MP4

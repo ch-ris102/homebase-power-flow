@@ -1,0 +1,11 @@
+{
+  "name": "homebase-power-flow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "house": "node tools/generate-house.mjs > examples/haus-beispiel.svg",
+    "build": "node tools/build.mjs",
+    "test": "node --test"
+  }
+}
