@@ -12,18 +12,18 @@ button[aria-pressed=true]{background:#2a5f94;border-color:#2a5f94;color:#fff}p{f
 <script type="module">
 /*CARD*/
 const S={
- "Mittag":[2100,1950,820,640,390,2600,58,2400,900],
- "Nachmittag, Speicher voll":[1700,1500,420,1650,310,0,100,4000,1580],
- "Abend":[0,0,0,0,0,-1240,46,-6,1234],
- "Netzbezug":[0,0,0,0,0,0,10,-1870,1870],
- "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050]};
-const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home"];
+ "Mittag":[2100,1950,820,640,390,2600,58,2400,900,14.2],
+ "Nachmittag, Speicher voll":[1700,1500,420,1650,310,0,100,4000,1580,27.6],
+ "Abend":[0,0,0,0,0,-1240,46,-6,1234,31.8],
+ "Netzbezug":[0,0,0,0,0,0,10,-1870,1870,0],
+ "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4]};
+const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today"];
 const card=document.querySelector("homebase-power-flow");
 card.setConfig({pv:[["roof1","Dach 1"],["roof2","Dach 2"],["south","Südseite"],["west","Westseite"],["balcony","Balkon"]].map(([slot,name])=>({slot,name,entity:"sensor."+slot})),
- battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:"sensor.home"}});
+ battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:"sensor.home"},energy_today:"sensor.today"});
 let cur="Mittag",dark=matchMedia("(prefers-color-scheme: dark)").matches;
 function go(){document.body.classList.toggle("dark",dark);d.setAttribute("aria-pressed",dark);
- card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":"W"}}]))};
+ card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"?"kWh":"W"}}]))};
  document.querySelectorAll("#s button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cur));
  const bg=dark?"#1b2129":"#fff";const hc=card.shadowRoot.querySelector("ha-card");if(hc){hc.style.background=bg;hc.style.borderRadius="14px"}}
 for(const n in S){const b=document.createElement("button");b.textContent=n;b.onclick=()=>{cur=n;go()};s.append(b)}

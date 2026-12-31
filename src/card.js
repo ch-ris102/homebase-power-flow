@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -16,6 +16,7 @@ ha-card{display:block;overflow:hidden;padding:14px 10px 8px;box-sizing:border-bo
 header{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;gap:12px}
 .title{font-size:1rem;color:var(--secondary-text-color,#5b6572)}
 .total{font-size:1.9rem;line-height:1.1;font-weight:600;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
+.today{margin-top:4px;font-size:1.1rem;color:var(--primary-text-color,#1c2430);font-variant-numeric:tabular-nums}
 .sub{font-size:.85rem;color:var(--secondary-text-color,#5b6572);text-align:right}
 .err{padding:8px 6px;color:var(--error-color,#c62828);font-size:.85rem}
 svg{display:block;width:100%;height:auto}
@@ -139,7 +140,7 @@ class HomebasePowerFlow extends Base {
   }
   _build(svg, error) {
     const root = this.shadowRoot;
-    root.innerHTML = `<style>${CSS}</style><ha-card><header><div><div class="title"></div><div class="total">–</div></div><div class="sub"></div></header><div class="err" hidden></div></ha-card>`;
+    root.innerHTML = `<style>${CSS}</style><ha-card><header><div><div class="title"></div><div class="total">–</div><div class="today" hidden></div></div><div class="sub"></div></header><div class="err" hidden></div></ha-card>`;
     root.querySelector(".title").textContent = this._cfg.title;
     const err = root.querySelector(".err");
     this._flows = {}; this._pills = {}; this._panels = {};
@@ -247,16 +248,16 @@ class HomebasePowerFlow extends Base {
     const total = sum(pv.map((w) => (w === null ? null : Math.max(0, w))));
     const root = this.shadowRoot;
     root.querySelector(".total").textContent = this._fmt(total.value);
-    const sub = [];
-    if (!total.complete) sub.push("unvollständig");
+    root.querySelector(".sub").textContent = total.complete ? "" : "unvollständig";
     if (c.energy_today) {
       const e = sum(list(c.energy_today).map((id) => {
         const v = readPower(h, id), u = h.states[id]?.attributes?.unit_of_measurement;
         return v === null ? null : u === "Wh" ? v / 1000 : u === "MWh" ? v * 1000 : v;
       }));
-      sub.push(`Heute ${e.value === null ? "–" : e.value.toLocaleString(h.locale?.language ?? "de-AT", { maximumFractionDigits: 1 })} kWh${e.complete ? "" : " (unvollständig)"}`);
+      const today = root.querySelector(".today");
+      today.hidden = false;
+      today.textContent = `Heute ${e.value === null ? "–" : e.value.toLocaleString(h.locale?.language ?? "de-AT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh${e.complete ? "" : " (unvollständig)"}`;
     }
-    root.querySelector(".sub").textContent = sub.join(" · ");
 
     const two = (slot, cfg, plus, minus, namePlus, nameMinus, idle, extra) => {
       const w = signed(h, cfg, plus, minus);
