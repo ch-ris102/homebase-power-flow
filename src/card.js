@@ -1,5 +1,5 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
 const NS = "http://www.w3.org/2000/svg";
 
@@ -294,7 +294,7 @@ class HomebasePowerFlow extends Base {
   _makeFlow(path, color) {
     const g = document.createElementNS(NS, "g");
     g.style.setProperty("--c", color);
-    for (const cls of ["line", "halo", "core"]) {
+    for (const cls of this._cfg.lite ? ["line", "core"] : ["line", "halo", "core"]) {
       const p = document.createElementNS(NS, "path");
       p.setAttribute("d", path.getAttribute("d"));
       p.setAttribute("class", cls);
@@ -332,7 +332,7 @@ class HomebasePowerFlow extends Base {
       const s = a.querySelector(`#soc-${i + 1}`);
       if (!s) return;
       s.style.fillOpacity = v > 0 ? 0.3 + 0.7 * v : 0;
-      s.classList.toggle("puls", on && watt > 0 && i === last);
+      s.classList.toggle("puls", on && watt > 0 && i === last && !this._cfg.lite);
     });
   }
   _moreInfo(entityId) {
@@ -366,7 +366,7 @@ class HomebasePowerFlow extends Base {
     const dir = Math.sign(watt);
     if (!f.anims) {
       f.anims = [...f.g.querySelectorAll(".halo,.core")].map((p, k) =>
-        p.animate([{ strokeDashoffset: k ? -3 : 0 }, { strokeDashoffset: (k ? -3 : 0) - 110 }], { duration: 3200, iterations: Infinity }));
+        p.animate([{ strokeDashoffset: k ? -3 : 0 }, { strokeDashoffset: (k ? -3 : 0) - 110 }], { duration: 3200, iterations: Infinity, easing: this._cfg.lite ? "steps(32)" : "linear" }));
     }
     if (dir !== f.dir) f.anims.forEach((a) => a.effect.updateTiming({ direction: dir > 0 ? "normal" : "reverse" }));
     f.dir = dir;

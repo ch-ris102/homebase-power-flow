@@ -16,7 +16,7 @@ Eine früher von Hand angelegte Ressource `/local/homebase-power-flow.js` vorher
 
 ## Installation von Hand
 
-`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.6.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
+`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.7.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
 
 ## Konfiguration
 
@@ -56,6 +56,7 @@ home:
 | `<teilanlage>.max` | Leistung (W), bei der die Module voll hell sind | `2000` |
 | `battery.low` / `battery.critical` | Ladestand (%), unter dem der Speicher orange bzw. rot wird | `30` / `15` |
 | `energy_today` | Sensoren für den heutigen Ertrag (Wh/kWh/MWh) | – |
+| `lite` | `true`: sparsame Animation für schwache Geräte wie den Echo Show | `false` |
 | `house_svg` | Pfad zu einer anderen Hauszeichnung | eingebaute Zeichnung |
 
 Statt `power` gehen auch getrennte Sensoren: `charge`/`discharge` beim Speicher, `import`/`export` beim Netz.
