@@ -7,7 +7,7 @@ main{max-width:560px;margin:auto}ha-card{border-radius:14px;background:#fff}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #8a94a1;background:transparent;color:inherit}
 button[aria-pressed=true]{background:#2a5f94;border-color:#2a5f94;color:#fff}p{font-size:14px;line-height:1.45}
 </style></head><body><main><homebase-power-flow></homebase-power-flow>
-<div class="b" id="s"></div><div class="b"><button id="d" aria-pressed="false">Dunkles Design</button></div>
+<div class="b" id="s"></div><div class="b"><button id="d" aria-pressed="false">Dunkles Design</button><button id="e" aria-pressed="false">Mit E-Auto</button></div>
 <p>Platzhalterhaus mit erfundenen Testwerten.</p></main>
 <script type="module">
 /*CARD*/
@@ -19,13 +19,19 @@ const S={
  "Sensor fehlt":[1200,1100,null,300,150,800,40,900,1050,9.4,7.2,1.1,null]};
 const K=["roof1","roof2","south","west","balcony","batt","soc","grid","home","today","dh","di","de"];
 const card=document.querySelector("homebase-power-flow");
-card.setConfig({...Object.fromEntries(K.slice(0,5).map(k=>[k,{entity:"sensor."+k}])),
- battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:["sensor.home"]},energy_today:["sensor.today"],today:{home_energy:"sensor.dh",import_energy:"sensor.di",export_energy:"sensor.de"}});
+const CFG={...Object.fromEntries(K.slice(0,5).map(k=>[k,{entity:"sensor."+k}])),
+ battery:{power:"sensor.batt",positive:"charge",soc:"sensor.soc"},grid:{power:"sensor.grid",positive:"export"},home:{entity:["sensor.home"]},energy_today:["sensor.today"],today:{home_energy:"sensor.dh",import_energy:"sensor.di",export_energy:"sensor.de"}};
+// E-Auto: [Ladestand, Ladeleistung]
+const EV={"Mittag":[64,3700],"Nachmittag, Speicher voll":[78,1400],"Abend":[81,0],"Netzbezug":[null,0],"Sensor fehlt":[24,null]};
+let ev=!!card.hasAttribute("ev"),mode="PV-Überschuss";
+const setup=()=>card.setConfig(ev?{...CFG,ev:{soc:"sensor.evsoc",power:"sensor.evp",mode:"select.modus"}}:CFG);
+const evStates=()=>({"sensor.evsoc":{state:String(EV[cur][0]??"unavailable"),attributes:{unit_of_measurement:"%"}},"sensor.evp":{state:String(EV[cur][1]??"unavailable"),attributes:{unit_of_measurement:"W"}},"select.modus":{state:mode,attributes:{options:["Aus","PV-Überschuss","PV + Minimum","Schnell"]}}});
+setup();
 let cur="Mittag",dark=matchMedia("(prefers-color-scheme: dark)").matches;
 function go(){document.body.classList.toggle("dark",dark);d.setAttribute("aria-pressed",dark);
- card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},states:Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"||k[0]==="d"?"kWh":"W"}}]))};
+ card.hass={locale:{language:"de-AT"},themes:{darkMode:dark},callService:async(d,s,x)=>{setTimeout(()=>{mode=x.option;go()},600)},states:{...evStates(),...Object.fromEntries(K.map((k,i)=>["sensor."+k,{state:S[cur][i]===null?"unavailable":String(S[cur][i]),attributes:{unit_of_measurement:k==="soc"?"%":k==="today"||k[0]==="d"?"kWh":"W"}}]))}};
  document.querySelectorAll("#s button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cur));
  const bg=dark?"#1b2129":"#fff";const hc=card.shadowRoot.querySelector("ha-card");if(hc){hc.style.background=bg;hc.style.borderRadius="14px"}}
 for(const n in S){const b=document.createElement("button");b.textContent=n;b.onclick=()=>{cur=n;go()};s.append(b)}
-d.onclick=()=>{dark=!dark;go()};setTimeout(go,0);go();
+e.onclick=()=>{ev=!ev;e.setAttribute("aria-pressed",ev);setup();setTimeout(go,0)};d.onclick=()=>{dark=!dark;go()};setTimeout(go,0);go();
 </script></body></html>

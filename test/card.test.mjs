@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readPower, signed, sum, normalize, configForm, entities, readEnergy, segments, socLevel } from "../src/card.js";
+import { readPower, signed, sum, normalize, configForm, entities, readEnergy, segments, socLevel, modeAction, carPresent } from "../src/card.js";
 const H = (o) => ({ states: Object.fromEntries(Object.entries(o).map(([k, [s, u]]) => [k, { state: s, attributes: { unit_of_measurement: u } }])) });
 test("Einheiten und fehlende Werte", () => {
   const h = H({ a: ["1.5", "kW"], b: ["300", "W"], c: ["unavailable", "W"] });
@@ -51,4 +51,18 @@ test("Ladestand", () => {
   assert.deepEqual(segments(0), [0, 0, 0, 0, 0]); assert.deepEqual(segments(100), [1, 1, 1, 1, 1]);
   assert.deepEqual(segments(50), [1, 1, 0.5, 0, 0]);
   assert.deepEqual([10, 15, 29, 30].map((v) => socLevel(v, 30, 15)), ["low", "warn", "warn", "good"]);
+});
+test("E-Auto: optional, Modus je nach Entität", () => {
+  assert.equal(normalize({}).ev, null); assert.equal(normalize({ ev: { name: "Auto", low: 30 } }).ev, null);
+  assert.equal(normalize({ ev: { soc: "sensor.s" } }).ev.name, "E-Auto");
+  const h = { states: { "select.m": { state: "pv", attributes: { options: ["off", "pv"] } }, "switch.m": { state: "on", attributes: {} }, "sensor.m": { state: "pv", attributes: {} }, "input_select.x": { state: "unavailable", attributes: { options: ["a"] } } } };
+  assert.deepEqual(modeAction(h, "select.m"), { type: "select", domain: "select", options: ["off", "pv"], current: "pv" });
+  assert.deepEqual(modeAction(h, "switch.m"), { type: "toggle", domain: "switch" });
+  for (const id of ["sensor.m", "input_select.x", "select.fehlt", undefined]) assert.equal(modeAction(h, id).type, "info");
+});
+test("Auto nur sichtbar, wenn angesteckt", () => {
+  const ev = { soc: "sensor.s" };
+  assert.equal(carPresent(ev, 64, false), true); assert.equal(carPresent(ev, 0, false), true);
+  assert.equal(carPresent(ev, null, false), false); assert.equal(carPresent(ev, null, true), true); // lädt: Auto ist da
+  assert.equal(carPresent({ power: "sensor.p" }, null, false), true); // ohne Ladestand-Sensor nicht erkennbar
 });

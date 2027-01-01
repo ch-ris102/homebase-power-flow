@@ -16,7 +16,7 @@ Eine früher von Hand angelegte Ressource `/local/homebase-power-flow.js` vorher
 
 ## Installation von Hand
 
-`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.7.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
+`dist/homebase-power-flow.js` nach `/config/www/` kopieren und als Dashboard-Ressource `/local/homebase-power-flow.js?v=0.8.0` (Typ **JavaScript-Modul**) eintragen. Bei Updates die Zahl hinter `?v=` erhöhen.
 
 ## Konfiguration
 
@@ -46,6 +46,10 @@ grid:
   positive: import          # Standard: Einspeisung ist negativ. Sonst: export
 home:
   entity: sensor.BEISPIEL_hausverbrauch           # Phasen mit entity_2, entity_3, werden summiert
+ev:                         # optional: E-Auto mit Wallbox
+  soc: sensor.BEISPIEL_auto_soc
+  mode: select.BEISPIEL_lademodus
+  power: sensor.BEISPIEL_wallbox_leistung         # optional, für den Energiefluss zum Auto
 ```
 
 | Option | Bedeutung | Standard |
@@ -55,6 +59,9 @@ home:
 | `<teilanlage>.name` | Beschriftung | z. B. `Dach 1` |
 | `<teilanlage>.max` | Leistung (W), bei der die Module voll hell sind | `2000` |
 | `battery.low` / `battery.critical` | Ladestand (%), unter dem der Speicher orange bzw. rot wird | `30` / `15` |
+| `ev.name` | Beschriftung des Autos | `E-Auto` |
+| `ev.mode_control` | Schalter oder Auswahl zum Ändern, falls `ev.mode` nur ein Anzeige-Sensor ist | – |
+| `ev.low` / `ev.critical` | Ladestand (%), unter dem die Anzeige orange bzw. rot wird | `30` / `15` |
 | `energy_today` | Sensoren für den heutigen Ertrag (Wh/kWh/MWh) | – |
 | `lite` | `true`: sparsame Animation für schwache Geräte wie den Echo Show | `false` |
 | `house_svg` | Pfad zu einer anderen Hauszeichnung | eingebaute Zeichnung |
@@ -65,6 +72,16 @@ Für Zeichnungen mit anderen Plätzen gibt es die reine YAML-Schreibweise `pv: [
 
 W, kW und MW werden anhand der Einheit umgerechnet. Fehlt ein PV-Wert, steht dort „–“ und unter der Summe steht „Leistung unvollständig“.
 
+## E-Auto und Wallbox
+
+Auto, Einfahrt und Wallbox erscheinen auf der Westseite, aber nur, wenn im Abschnitt `ev` etwas eingetragen ist. Dafür ist eine zweite Hauszeichnung (`haus/haus-ev.svg`) eingebaut. Liefert der Ladestand-Sensor keinen Wert (`unavailable`, `unknown`) und lädt nichts, gilt das Auto als nicht angesteckt: Dann ist nur die Wallbox zu sehen. Ohne Ladeleistung bleibt das Ladekabel ohne Animation.
+
+Ein gemeinsames Badge zeigt Ladestand, Ladeleistung und darunter den Modus. Antippen des Modus:
+
+- **Auswahl** (`select`, `input_select`): Menü mit allen Modi
+- **Schalter** (`switch`, `input_boolean`): schaltet sofort um
+- **Anzeige-Sensor** ohne `mode_control`: öffnet nur die Details
+
 ## Eigene Hauszeichnung
 
 Die Karte sucht im SVG nach diesen IDs (`<slot>` = `roof1`, `roof2`, `south`, `west`, `balcony`, `battery`, `grid`, `home`):
@@ -72,6 +89,7 @@ Die Karte sucht im SVG nach diesen IDs (`<slot>` = `roof1`, `roof2`, `south`, `w
 - `label-<slot>`: `<circle>`, dessen Mittelpunkt die Position der Beschriftung ist
 - `flow-<slot>`: `<path>` des Energieflusses. PV: zum Wechselrichter gezeichnet, alle anderen: vom Wechselrichter weg
 - `soc` mit `soc-1` bis `soc-5` und `<text id="soc-text">`: Ladestandsanzeige (optional)
+- `label-ev`, `flow-ev`, `ev-car` mit `ev-soc-1` bis `ev-soc-5`: E-Auto (optional)
 - `panel-<slot>`: Gruppe mit den Modulen (`class="module"`)
 
 `tools/generate-house.mjs` erzeugt das Haus aus Maßen in Metern.

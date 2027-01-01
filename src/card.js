@@ -1,6 +1,7 @@
 /* homebase-power-flow – Home-Assistant-Karte: Haus mit PV-Teilanlagen, Speicher und Netz */
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 const DEFAULT_SVG = "__DEFAULT_SVG__";
+const DEFAULT_SVG_EV = "__DEFAULT_SVG_EV__"; // mit Auto, Einfahrt und Wallbox
 const NS = "http://www.w3.org/2000/svg";
 
 const CSS = `
@@ -59,6 +60,19 @@ svg{display:block;width:100%;height:auto}
 .pill:focus-visible rect{stroke-width:4}
 .pill text{text-anchor:middle;font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif)}
 .pill .n{font-size:17px;fill:var(--pill-sub)}
+.pill.warten{opacity:.5}
+.ev-badge{cursor:default}.ev-badge [role=button]{cursor:pointer;outline:none}
+.ev-badge .taste{fill:color-mix(in srgb,var(--hpf-home) 20%,transparent);stroke:none}
+.ev-badge .flaeche{fill:transparent;stroke:none}
+.ev-badge [role=button]:focus-visible .flaeche{stroke:var(--hpf-home);stroke-width:3}
+.ev-badge .m{font-size:18px;font-weight:600;fill:var(--pill-text)}
+dialog{border:0;border-radius:16px;padding:14px;min-width:230px;max-width:85vw;background:var(--card-background-color,#fff);color:var(--primary-text-color,#1c2430);box-shadow:0 8px 32px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{margin:2px 6px 10px;font-size:1rem;font-weight:600}
+dialog button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:6px;padding:8px 14px;border:1.5px solid var(--divider-color,#d5dae0);border-radius:11px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+dialog button[aria-checked=true]{border-color:var(--hpf-good);font-weight:600}
+dialog button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--hpf-good)}
+dialog button:focus-visible{outline:2px solid var(--hpf-home);outline-offset:2px}
 .pill .v{font-size:21px;font-weight:600;fill:var(--pill-text);font-variant-numeric:tabular-nums}
 `;
 
@@ -110,6 +124,18 @@ const ICON_YIELD = "M4 13h4v8H4zM10 8h4v13h-4zM16 3h4v18h-4z";
 const svgIcon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 /** Bedeutung eines positiven Werts, falls nicht angegeben */
 const POSITIVE = { battery: "discharge", grid: "import" };
+/** Auto angesteckt? Nein, wenn der Ladestand-Sensor eingetragen ist, aber keinen Wert liefert und auch nichts lädt. */
+export const carPresent = (ev, soc, charging) => !ev.soc || soc !== null || charging;
+/** Was ein Antippen des Modus auslöst: Auswahl, Umschalten oder nur Details (bei reinen Anzeige-Sensoren) */
+export function modeAction(hass, id) {
+  const st = hass?.states?.[id], domain = String(id ?? "").split(".")[0];
+  if (!st || String(st.state).toLowerCase() === "unavailable") return { type: "info" };
+  if (domain === "select" || domain === "input_select") {
+    const options = list(st.attributes?.options);
+    return options.length ? { type: "select", domain, options, current: st.state } : { type: "info" };
+  }
+  return domain === "switch" || domain === "input_boolean" ? { type: "toggle", domain } : { type: "info" };
+}
 const has = (o, keys) => !!o && keys.some((k) => list(o[k]).length > 0 && o[k] !== "");
 
 /** Sensoren aus Text, Liste oder { entity, entity_2, … } */
@@ -131,6 +157,7 @@ export function normalize(c) {
     out[k] = has(c[k], ["power", plus, minus, "soc"]) ? { ...c[k], positive: c[k].positive || POSITIVE[k] } : null;
     if (out[k] && ![plus, minus].includes(out[k].positive)) throw new Error(`${k}: „positive“ muss „${plus}“ oder „${minus}“ sein`);
   }
+  out.ev = has(c.ev, ["soc", "mode", "mode_control", "power"]) ? { ...c.ev, name: c.ev.name || "E-Auto" } : null;
   const home = entities(c.home);
   out.home = home.length ? { name: c.home.name || "Haus", entity: home } : null;
   out.day = Object.keys(DAY).filter((k) => typeof c.today?.[k] === "string" && c.today[k]).map((k) => [k, c.today[k]]);
@@ -139,6 +166,8 @@ export function normalize(c) {
 }
 
 const entity = (name) => ({ name, selector: { entity: { filter: { domain: "sensor" } } } });
+const anyOf = (name, domain) => ({ name, selector: { entity: { filter: { domain } } } });
+const SWITCHES = ["select", "input_select", "switch", "input_boolean"];
 const choice = (options) => ({ name: "positive", selector: { select: { mode: "dropdown", options: options.map(([value, label]) => ({ value, label })) } } });
 const watt = (name, max) => ({ name, selector: { number: { min: 0, max, step: 1, mode: "box", unit_of_measurement: "W" } } });
 const percent = (name) => ({ name, selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } });
@@ -152,11 +181,14 @@ export function configForm() {
     entity: "Sensor", name: "Beschriftung", max: "Leistung bei voller Helligkeit", power: "Leistung", soc: "Ladestand (%)", low: "Orange unter", critical: "Rot unter",
     positive: "Positiver Wert bedeutet", charge: "Getrennter Sensor: Laden", discharge: "Getrennter Sensor: Entladen",
     import: "Getrennter Sensor: Netzbezug", export: "Getrennter Sensor: Einspeisung",
+    mode: "Lademodus", mode_control: "Schalter oder Auswahl zum Ändern (optional)",
   };
   const helpers = {
     entity_2: "Mehrere Sensoren werden summiert.",
     house_svg: "Leer lassen für die eingebaute Hauszeichnung.",
     home_energy: "Energiesensoren (kWh), die täglich auf 0 zurückgesetzt werden.",
+    mode: "Auswahl und Schalter lassen sich direkt am Haus bedienen.",
+    mode_control: "Nur nötig, wenn der Lademodus ein reiner Anzeige-Sensor ist.",
     threshold: "Darunter stehen die Linien still. Standard: 20 W.",
     max: "Standard: 2000 W.",
     low: "Standard: 30 %.",
@@ -172,6 +204,7 @@ export function configForm() {
       section("battery", "Speicher", "mdi:home-battery", [entity("power"), choice([["discharge", "Entladen (Laden ist negativ)"], ["charge", "Laden (Entladen ist negativ)"]]), entity("soc"), percent("low"), percent("critical"), entity("charge"), entity("discharge")]),
       section("grid", "Netz", "mdi:transmission-tower", [entity("power"), choice([["import", "Netzbezug (Einspeisung ist negativ)"], ["export", "Einspeisung (Netzbezug ist negativ)"]]), entity("import"), entity("export")]),
       section("home", "Hausverbrauch", "mdi:home-lightning-bolt", [entity("entity"), entity("entity_2"), entity("entity_3"), { name: "name", selector: { text: {} } }]),
+      section("ev", "E-Auto und Wallbox", "mdi:car-electric", [entity("soc"), anyOf("mode", [...SWITCHES, "sensor", "binary_sensor"]), anyOf("mode_control", SWITCHES), entity("power"), { name: "name", selector: { text: {} } }, percent("low"), percent("critical")]),
       { name: "house_svg", selector: { text: {} } },
       { name: "title", selector: { text: {} } },
       watt("threshold", 1000),
@@ -221,7 +254,8 @@ class HomebasePowerFlow extends Base {
 
   async _load() {
     const cfg = this._cfg;
-    let text = DEFAULT_SVG, error = "";
+    const builtin = cfg.ev ? DEFAULT_SVG_EV : DEFAULT_SVG;
+    let text = builtin, error = "";
     if (cfg.house_svg) {
       try {
         const r = await fetch(cfg.house_svg);
@@ -231,7 +265,7 @@ class HomebasePowerFlow extends Base {
     }
     if (cfg !== this._cfg) return;
     let svg = this._parse(text);
-    if (!svg) { error = "Hauszeichnung ist kein gültiges SVG, eingebaute Zeichnung wird gezeigt."; svg = this._parse(DEFAULT_SVG); }
+    if (!svg) { error = "Hauszeichnung ist kein gültiges SVG, eingebaute Zeichnung wird gezeigt."; svg = this._parse(builtin); }
     this._build(svg, error);
   }
   _parse(text) {
@@ -283,6 +317,16 @@ class HomebasePowerFlow extends Base {
     if (c.battery) add("battery", "var(--hpf-good)", c.battery.power ?? c.battery.charge ?? c.battery.discharge, "Speicher");
     if (c.grid) add("grid", "var(--hpf-good)", c.grid.power ?? c.grid.export ?? c.grid.import, "Netz");
     if (c.home) add("home", "var(--hpf-home)", list(c.home.entity)[0], c.home.name ?? "Haus");
+    this._car = this._ev = null;
+    if (c.ev) {
+      const { soc, power, mode, mode_control: control } = c.ev;
+      const path = svg.querySelector("#flow-ev"), anchor = svg.querySelector("#label-ev");
+      if (path) this._flows.ev = this._makeFlow(path, "var(--hpf-good)");
+      if (anchor) this._ev = this._makeEvBadge(anchor, power || soc, mode || control);
+      else missing.push("label-ev");
+      this._car = soc ? svg.querySelector("#ev-car") : null;
+      if (this._car) this._clickable(this._car, soc, "akku");
+    }
     if (!c.pv.length) error = `${error} Noch keine PV-Sensoren ausgewählt.`.trim();
     if (missing.length) error = `${error} In der Hauszeichnung fehlt: ${missing.join(", ")}`.trim();
     err.hidden = !error;
@@ -304,19 +348,38 @@ class HomebasePowerFlow extends Base {
     path.after(g);
     return { g, dir: 0, anims: null };
   }
-  _makePill(anchor, name, entity) {
+  /** Gruppe an der Stelle des Ankers; room = Platz nach links und rechts */
+  _place(anchor, cls) {
     const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", "pill");
-    g.setAttribute("transform", `translate(${anchor.getAttribute("cx")} ${anchor.getAttribute("cy")})`);
+    g.setAttribute("class", cls);
+    // Mit E-Auto ist das Bild breiter, die Schilder gleichen das etwas aus
+    const box = anchor.ownerSVGElement.viewBox.baseVal, scale = this._cfg.ev ? 1.13 : 1, x = +anchor.getAttribute("cx");
+    g.setAttribute("transform", `translate(${x} ${anchor.getAttribute("cy")}) scale(${scale})`);
+    anchor.after(g);
+    return { g, room: [(box.x + 3 - x) / scale, (box.x + box.width - 3 - x) / scale] };
+  }
+  /** Ein Badge für das E-Auto: oben Ladestand und Leistung, unten der Modus als Taste */
+  _makeEvBadge(anchor, entity, mode) {
+    const { g, room } = this._place(anchor, "pill ev-badge"), h = (entity ? 50 : 8) + (mode ? 42 : 0), top = -h / 2, y = top + (entity ? 50 : 4);
+    g.innerHTML = `<rect class="rand" y="${top}" height="${h}" rx="9"/>` +
+      (entity ? `<g class="oben"><rect class="flaeche" y="${top}" height="50" rx="9"/><text class="n" y="${top + 19}"></text><text class="v" y="${top + 42}"></text></g>` : "") +
+      (mode ? `<g class="modus"><rect class="taste" y="${y}" height="36" rx="6"/><rect class="flaeche" y="${y - 2}" height="46" rx="6"/><text class="m" y="${y + 24}"></text></g>` : "");
+    const q = (sel) => g.querySelector(sel);
+    if (entity) this._clickable(q(".oben"), entity);
+    if (mode) this._clickable(q(".modus"), () => this._changeMode());
+    return { g, room, oben: q(".oben"), n: q(".n"), v: q(".v"), modus: q(".modus"), m: q(".m") };
+  }
+  _makePill(anchor, name, entity) {
+    const { g, room } = this._place(anchor, "pill");
     g.innerHTML = `<rect x="-46" y="-25" width="92" height="50" rx="9"/><text class="n" y="-6"></text><text class="v" y="16"></text>`;
     this._clickable(g, entity);
-    anchor.after(g);
-    return { g, name, rect: g.querySelector("rect"), n: g.querySelector(".n"), v: g.querySelector(".v") };
+    return { g, name, room, rect: g.querySelector("rect"), n: g.querySelector(".n"), v: g.querySelector(".v") };
   }
-  _clickable(g, entity) {
+  _clickable(g, target, cls) {
+    if (cls) g.classList.add(cls);
     g.setAttribute("role", "button");
     g.setAttribute("tabindex", "0");
-    const open = () => this._moreInfo(entity);
+    const open = typeof target === "function" ? target : () => this._moreInfo(target);
     g.addEventListener("click", open);
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   }
@@ -335,6 +398,45 @@ class HomebasePowerFlow extends Base {
       s.classList.toggle("puls", on && watt > 0 && i === last && !this._cfg.lite);
     });
   }
+  /** Text eines Zustands, wenn möglich in der Übersetzung von Home Assistant */
+  _stateText(id, state) {
+    const st = this._hass?.states?.[id];
+    if (!st || BAD.has(String(st.state).toLowerCase())) return "–";
+    const v = state ?? st.state;
+    return this._hass.formatEntityState?.(st, v) ?? ({ on: "Ein", off: "Aus" }[v] ?? v);
+  }
+  _changeMode() {
+    const { mode, mode_control: control } = this._cfg.ev, id = control || mode, a = modeAction(this._hass, id);
+    if (a.type === "info") return this._moreInfo(mode || id);
+    if (a.type === "toggle") return this._callMode(a.domain, "toggle", id);
+    const d = document.createElement("dialog");
+    const title = document.createElement("h3");
+    title.textContent = `Lademodus ${this._cfg.ev.name}`;
+    d.append(title);
+    d.setAttribute("aria-label", title.textContent);
+    for (const option of a.options) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = this._stateText(id, option);
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(option === a.current));
+      b.addEventListener("click", () => { d.close(); if (option !== a.current) this._callMode(a.domain, "select_option", id, { option }); });
+      d.append(b);
+    }
+    d.addEventListener("click", (e) => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
+    d.addEventListener("close", () => d.remove());
+    this.shadowRoot.append(d);
+    d.showModal();
+    (d.querySelector("[aria-checked=true]") ?? d.querySelector("button"))?.focus();
+  }
+  /** Schaltet und blendet die Anzeige ab, bis der neue Zustand da ist (höchstens 10 s). Fehler meldet Home Assistant selbst. */
+  async _callMode(domain, service, entity_id, data = {}) {
+    const g = this._ev?.g, done = () => { clearTimeout(this._wait); g?.classList.remove("warten"); };
+    g?.classList.add("warten");
+    clearTimeout(this._wait);
+    this._wait = setTimeout(done, 10000);
+    try { await this._hass.callService(domain, service, { entity_id, ...data }); } catch { done(); }
+  }
   _moreInfo(entityId) {
     if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
   }
@@ -351,7 +453,9 @@ class HomebasePowerFlow extends Base {
     p.g.style.setProperty("--c", color ?? "transparent");
     const w = Math.max(84, name.length * 8.8 + 18, value.length * 11.6 + 18);
     p.rect.setAttribute("width", w);
-    p.rect.setAttribute("x", -w / 2);
+    const shift = Math.max(Math.min(0, p.room[1] - w / 2), p.room[0] + w / 2); // innerhalb des Bildes bleiben
+    p.rect.setAttribute("x", shift - w / 2);
+    for (const t of [p.n, p.v]) t.setAttribute("x", shift);
   }
   _setFlow(slot, watt, color) {
     const f = this._flows[slot];
@@ -377,11 +481,56 @@ class HomebasePowerFlow extends Base {
     const a = Math.abs(w), loc = this._hass?.locale?.language ?? "de-AT";
     return a < 1000 ? `${Math.round(a)} W` : `${(a / 1000).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: a < 9950 ? 2 : 1 })} kW`;
   }
+  _updateEv(h, ev) {
+    const soc = ev.soc ? readPower(h, ev.soc) : null, raw = ev.power ? readPower(h, ev.power) : null;
+    const on = raw !== null && Math.abs(raw) >= this._cfg.threshold, pct = soc === null ? "–" : `${Math.round(soc)} %`;
+    const level = `var(--hpf-${socLevel(soc ?? 100, ev.low ?? 30, ev.critical ?? 15)})`;
+    const here = carPresent(ev, soc, on);
+    this.shadowRoot.querySelector("#ev-car")?.style.setProperty("display", here ? "" : "none");
+    this._flows.ev?.g.style.setProperty("display", here ? "" : "none");
+    this._setFlow("ev", raw === null ? null : Math.abs(raw), "var(--hpf-good)");
+    if (this._car) {
+      this._car.style.setProperty("--soc-c", level);
+      this._car.setAttribute("aria-label", `Ladestand ${ev.name}: ${pct}`);
+      const fill = segments(soc ?? 0), last = Math.max(0, fill.filter((v) => v > 0).length - 1);
+      fill.forEach((v, i) => {
+        const s = this._car.querySelector(`#ev-soc-${i + 1}`);
+        s.style.fillOpacity = v > 0 ? 0.3 + 0.7 * v : 0;
+        s.classList.toggle("puls", on && i === last && !this._cfg.lite);
+      });
+    }
+    const e = this._ev;
+    if (!e) return;
+    const value = here ? [ev.soc && pct, ev.power && this._fmt(raw)].filter(Boolean).join(" · ") : "Kein Auto";
+    let mode = "";
+    if (e.oben) {
+      e.n.textContent = !here ? "Wallbox" : on ? `${ev.name} lädt` : ev.name;
+      e.v.textContent = value;
+      e.oben.setAttribute("aria-label", `${e.n.textContent}: ${value}`);
+    }
+    if (e.modus) {
+      const text = this._stateText(ev.mode || ev.mode_control);
+      if (text !== this._mode) { clearTimeout(this._wait); e.g.classList.remove("warten"); }
+      this._mode = text;
+      mode = modeAction(h, ev.mode_control || ev.mode).type === "info" ? text : `${text} ▾`;
+      e.m.textContent = mode;
+      e.modus.setAttribute("aria-label", `Lademodus: ${text}`);
+    }
+    e.g.style.setProperty("--c", on ? "var(--hpf-good)" : soc === null ? "var(--hpf-home)" : level);
+    const w = Math.max(110, (e.oben ? e.n.textContent.length * 8.8 : 0) + 18, value.length * 11.2 + 18, mode.length * 10 + 30);
+    const shift = Math.max(Math.min(0, e.room[1] - w / 2), e.room[0] + w / 2);
+    for (const t of e.g.querySelectorAll("text")) t.setAttribute("x", shift);
+    for (const q of e.g.querySelectorAll("rect")) {
+      const pad = q.classList.contains("taste") ? 6 : 0;
+      q.setAttribute("x", shift - w / 2 + pad);
+      q.setAttribute("width", w - 2 * pad);
+    }
+  }
   _update() {
     if (!this._built || !this._hass || !this.isConnected) return;
     const h = this._hass, c = this._cfg, t = c.threshold;
     this.classList.toggle("dark", !!h.themes?.darkMode);
-    const ids = [...c.pv.map((s) => s.entity), ...Object.values(c.battery ?? {}), ...Object.values(c.grid ?? {}), ...list(c.home?.entity), ...c.energy_today, ...c.day.map(([, id]) => id)];
+    const ids = [...c.pv.map((s) => s.entity), ...Object.values(c.battery ?? {}), ...Object.values(c.grid ?? {}), ...list(c.home?.entity), ...(c.ev ? [c.ev.soc, c.ev.mode, c.ev.mode_control, c.ev.power] : []), ...c.energy_today, ...c.day.map(([, id]) => id)];
     const key = ids.map((i) => h.states[i]?.state).join("|") + (h.locale?.language ?? "");
     if (key === this._last) return;
     this._last = key;
@@ -419,6 +568,7 @@ class HomebasePowerFlow extends Base {
       if (this._akku) this._setSoc(soc, signed(h, c.battery, "charge", "discharge"));
     }
     if (c.grid) two("grid", c.grid, "export", "import", "Einspeisung", "Netzbezug", "Netz", "");
+    if (c.ev) this._updateEv(h, c.ev);
     if (c.home) {
       const w = sum(list(c.home.entity).map((id) => readPower(h, id)));
       const v = w.complete ? w.value : null;

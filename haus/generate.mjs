@@ -1,5 +1,7 @@
 // Zeichnet das Haus (Ansicht Südwest) nach Drohnenfotos. Maße geschätzt, Maßstab: Modul 1,76 x 1,13 m.
 // x = Osten, y = Norden, z = Höhe (m). Aufruf: npm run haus
+// Mit "ev" als Argument: Variante mit Auto, Einfahrt (von Norden) und Wallbox auf der Westseite
+const EV = process.argv[2] === "ev";
 const S = 26.5, OX = 314, OY = 592;
 // Westseite stärker verkürzt als Südseite (wie im Foto). Wände bis 7,2 m überhöht (KW), das Dach bleibt unverzerrt.
 const ZW = 7.2, KW = 1.26;
@@ -31,7 +33,7 @@ const ZF = 12.55;                                        // First
 const nz = (y) => ZF - 0.56 * (y - 4.6);                 // Norddach
 const RX0 = -0.6, RX1 = 11.1;
 
-o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
+o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${EV ? "-98 0 758 752" : "0 0 660 722"}">
 <style>.ew-1,.ew-2,.ew-3{stop-color:#a08c78}.es-1,.es-2,.es-3{stop-color:#b5a18c}.ew-3,.es-3{stop-opacity:0}
 .akku-box .side-s{fill:#2b333d}.akku-box .side-w{fill:#1e252d}.akku-box .side-t{fill:#46515e}.akku-pol{fill:#1e252d}
 .akku-rand{fill:none;stroke:#1e252d;stroke-width:2;stroke-linejoin:round;transition:stroke .4s}.akku.entladen .akku-rand{stroke:var(--hpf-warn);stroke-width:3}
@@ -63,11 +65,14 @@ o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 722">
 :host(.dark) .deck{fill:#94887a}
 :host(.dark) .wood{fill:#76594a}
 :host(.dark) .wood-w{fill:#5e473b}
-:host(.dark) .post{stroke:#a3aab1}</style>`);
-const X0 = -1, X1 = 14.6, Y1 = 13.2, ZE = -3.7;
+:host(.dark) .post{stroke:#a3aab1}${EV ? `
+.drive{fill:#b9bdc2}.car polygon{stroke-linejoin:round}.car-side{fill:#1b1e22;stroke:#1b1e22}.car-front{fill:#2a2e34;stroke:#2a2e34}.car-top{fill:#3a4047;stroke:#3a4047}.car-glass{fill:#6d7c8a}.car-dark{fill:#0f1113}.lamp{fill:#fff3c4}.tyre{fill:#0c0e10}.rim{fill:#a4abb3}.wallbox .side-w{fill:#2a323c}.wallbox .side-s{fill:#3c4652}.wallbox .side-t{fill:#566270}
+:host(.dark) .drive{fill:#5d646d}:host(.dark) .car-glass{fill:#566471}` : ""}</style>`);
+const X0 = EV ? -5.3 : -1, X1 = 14.6, Y1 = 13.2, ZE = -3.7;
 const cell = [[0.2, 0, KB], [L - 0.2, 0, KB], [L - 0.2, 0, -0.35], [0.2, 0, -0.35]];
 o.push(`<defs><clipPath id="hpf-keller"><polygon points="${pts(cell)}"/></clipPath></defs><g id="scene">`);
 poly("grass", [X0, 0, 0], [X1, 0, 0], [X1, Y1, 0], [X0, Y1, 0]);
+if (EV) poly("drive", [-5, 7, 0], [-2, 7, 0], [-2, Y1, 0], [-5, Y1, 0]);
 // Erdreich: läuft nach unten weich aus. Verlauf senkrecht zur (schrägen) Oberkante der Schnittfläche.
 function soil(id, a, b, face) {
   const [ax, ay] = p(...a), [bx, by] = p(...b), len = Math.hypot(bx - ax, by - ay);
@@ -103,7 +108,7 @@ o.push("</g>");
   o.push(`<text id="soc-text" x="${f(tx)}" y="${f(ty + 10)}"></text></g>`); }
 box("inverter", 4.5, 5.8, 0.3, 0.6, -1.45, -0.55);
 // Netzanschluss: Erdkabel nach Westen, Symbol am Kabelende
-{ const [a, b] = p(-1, 12.1, -0.78);
+{ const [a, b] = p(X0, 12.1, -0.78);
   o.push(`<g class="netz" transform="translate(${f(a)} ${f(b)})"><circle r="16"/><path d="M2.5 -10L-6 2H-0.5L-2.5 10L6 -2H0.5Z"/></g>`); }
 
 // Wände, von hinten nach vorne
@@ -155,6 +160,20 @@ line("post", [13.4, 0, 0], [13.4, 0, 3]);
 poly("wood-w", [XS, 0, 2.85], [XS, -1, 2.85], [XS, -1, 4.15], [XS, 0, 4.15]);
 quad("wood", south(-1), XS, 14.1, 2.85, 4.15);
 panel("balcony", () => { for (let i = 0; i < 4; i++) mod(south(-1), 6.55 + i * MW, 2.92); });
+if (EV) { // Wallbox an der Westwand, Auto mit der Front nach Süden. Ladestand: #ev-soc-1 bis #ev-soc-5
+  box("wallbox", -0.22, 0, 5.85, 6.35, 1.15, 1.95);
+  const CX = -4.45, CF = -2.6, CY = 7.5, P = [[0, 0.3], [0.03, 0.74], [0.95, 1], [1.85, 1.56], [2.3, 1.63], [4.3, 1.6], [4.72, 1.02], [4.8, 0.3]]; // schwarzer Van
+  const c = (x) => ([u, z]) => [x, CY + u, z], side = c(CX), far = c(CF), front = south(CY);
+  const wheel = (u, rad, cls) => poly(cls, ...Array.from({ length: 24 }, (_, i) => side([u + rad * Math.cos(i * Math.PI / 12), 0.34 + (rad / KW) * Math.sin(i * Math.PI / 12)])));
+  o.push(`<g id="ev-car" class="car">`);
+  for (let i = 4; i >= 0; i--) poly(i === 0 ? "car-front" : i === 2 ? "car-glass" : "car-top", side(P[i]), side(P[i + 1]), far(P[i + 1]), far(P[i]));
+  quad("lamp", front, CX + 0.08, CX + 0.42, 0.58, 0.7); quad("lamp", front, CF - 0.42, CF - 0.08, 0.58, 0.7); quad("car-dark", front, CX + 0.35, CF - 0.35, 0.36, 0.5);
+  poly("car-side", ...P.map(side));
+  for (const w of [[[1.3, 1.05], [1.95, 1.47], [2.45, 1.52], [2.45, 1.06]], [[2.55, 1.06], [2.55, 1.52], [3.45, 1.51], [3.45, 1.06]], [[3.55, 1.06], [3.55, 1.51], [4.2, 1.49], [4.52, 1.06]]]) poly("car-glass", ...w.map(side));
+  for (const u of [0.9, 3.85]) { wheel(u, 0.4, "tyre"); wheel(u, 0.23, "rim"); }
+  for (let i = 0; i < 5; i++) { const u = 1.48 + (4 - i) * 0.36, q = [[u, 0.46], [u + 0.29, 0.46], [u + 0.29, 0.88], [u, 0.88]].map(side);
+    poly("seg-leer", ...q); o.push(`<polygon id="ev-soc-${i + 1}" class="seg" points="${pts(q)}"/>`); }
+  o.push("</g>"); }
 o.push(`</g><g id="flows">`);
 const inv = (x) => [x, 0, -0.95], er = rz(E) - 0.1;
 flow("roof1", roof(2.5, -0.65), [2.5, E, er], [5.15, E, er], [5.15, 0, 7], inv(5.15));
@@ -163,11 +182,13 @@ flow("west", west(4.55, 0.3), west(4.55, 0.12), west(0, 0.12), [4.85, 0, 0.12], 
 flow("south", [1.95, 0, 3.35], [5, 0, 3.35], inv(5));
 flow("balcony", [6.55, -1, 2.95], [5.45, 0, 2.6], inv(5.45));
 flow("battery", [4.5, 0.3, -1.22], [2.5, 0.3, -1.22], [2.5, 0.3, -1.52]);
-flow("grid", [4.5, 0.3, -0.72], [4, 0, -0.68], [-1, 0, -0.68], [-1, 11.5, -0.68]);
+flow("grid", [4.5, 0.3, -0.72], [4, 0, -0.68], [X0, 0, -0.68], [X0, 11.5, -0.68]);
 flow("home", [5.7, 0.3, -0.8], [6.25, 0, -0.72], [6.25, 0, 4.94], [12.2, 1.6, 4.25]);
+if (EV) flow("ev", [4.5, 0.3, -0.85], [3.9, 0, -0.3], [-0.3, 0, -0.3], [-0.3, 6.1, -0.3], [-0.2, 6.1, 1.5], [-1.5, 6.9, 0.6], [-2.75, 7.75, 0.9]);
 o.push(`</g><g id="labels">`);
 label("roof1", 2.5, 0.79, rz(0.79) + 1.76); label("roof2", 7.8, 0.79, rz(0.79) + 1.76); // knapp über der Modulreihe
 label("west", 0, 8.2, 3.4); label("south", 3.1, 0, 1.3); label("balcony", 11.6, -1, 1.1);
-label("home", 12.2, 1.6, 4.25); label("battery", 9.3, 0, -1.72); label("grid", -1, 7.6, -2.3);
+label("home", 12.2, 1.6, 4.25); label("battery", 9.3, 0, -1.72); label("grid", X0, EV ? 9.6 : 7.6, -2.3);
+if (EV) label("ev", -3.6, 1.2, -1.15);
 o.push(`</g></svg>`);
 console.log(o.join("\n"));
